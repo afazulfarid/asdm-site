@@ -1,0 +1,83 @@
+@page "/"
+
+<Seo Titre="Accueil"
+     Description="L'ASDM relie la diaspora de France et la ville de Fomboni, aux Comores, autour de projets concrets, d'échanges culturels et d'entraide." />
+
+<section class="band hero">
+    <div class="wrap">
+        <div>
+            <h1 tabindex="-1">Ensemble, pour Fomboni et pour chacun de nous</h1>
+            <p>
+                L'Association pour la Solidarité et le Développement de Monimoimdji (ASDM) relie la diaspora de France
+                et la ville de Fomboni, aux Comores, autour de projets concrets, d'échanges culturels et d'entraide.
+            </p>
+            <div class="btns">
+                <a class="btn p" href="soutenir">Soutenir nos projets</a>
+                <a class="btn" href="partenaires">Devenir partenaire</a>
+            </div>
+            <div class="facts">
+                <span>Association loi 1901</span>
+                <span>Siège à Neuilly-sur-Marne</span>
+                <span>Fomboni, Mohéli, Comores</span>
+            </div>
+        </div>
+        <IllustrationMoheli />
+    </div>
+</section>
+
+<section class="band" aria-labelledby="titre-missions">
+    <div class="wrap">
+        <h2 id="titre-missions">Nos missions</h2>
+        <p class="lead">Telles que définies dans nos statuts, nos actions s'articulent autour de six engagements.</p>
+        <div class="grid">
+            @foreach (var mission in ContenuStatique.Missions)
+            {
+                <MissionCarte Mission="mission" />
+            }
+        </div>
+    </div>
+</section>
+
+<section class="band proj" aria-labelledby="titre-projets">
+    <div class="wrap two">
+        <div>
+            <h2 id="titre-projets">Nos projets à Fomboni</h2>
+            <p class="lead">
+                Fomboni est la capitale de l'île de Mohéli (Mwali), aux Comores. L'ASDM y initie et soutient des projets
+                de développement, en lien avec les habitants et des villes partenaires en France.
+            </p>
+            <p>Chaque projet suit la même démarche, pour que chaque euro collecté serve un besoin identifié sur place.</p>
+            <div class="btns"><a class="btn jaune" href="projets">Découvrir nos projets</a></div>
+        </div>
+        <EtapesDemarche />
+    </div>
+</section>
+
+<section class="band join" aria-labelledby="titre-soutenir">
+    <div class="wrap">
+        <h2 id="titre-soutenir">Donner et participer</h2>
+        <p class="lead">
+            Tous les paiements se font sur HelloAsso, la plateforme de paiement des associations françaises :
+            sécurisé, sans frais pour l'association.
+        </p>
+        <div class="grid">
+            @foreach (var campagne in ContenuStatique.Campagnes)
+            {
+                <CampagneCarte Campagne="campagne" />
+            }
+        </div>
+        <p class="small" style="margin-top:16px">
+            Montants donnés à titre d'exemple : sur le site en ligne, ils viendront en direct de HelloAsso.
+        </p>
+    </div>
+</section>
+
+<section class="band proj" aria-labelledby="titre-partenaires">
+    <div class="wrap">
+        <h2 id="titre-partenaires">Entreprises, collectivités, fondations</h2>
+        <div class="mec" style="border:0;margin-top:0;padding-top:0">
+            <p>Associez votre nom à des projets concrets de développement à Fomboni et à la solidarité en Île-de-France.</p>
+            <a class="btn jaune" href="partenaires">Devenir partenaire</a>
+        </div>
+    </div>
+</section>

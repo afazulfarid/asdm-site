@@ -1,0 +1,35 @@
+@page "/partenaires"
+
+<Seo Titre="Devenir partenaire"
+     Description="Entreprises, collectivités, fondations : soutenez les projets de l'ASDM à Fomboni et gagnez en visibilité." />
+
+<EnTetePage Titre="Devenir partenaire">
+    Entreprises, collectivités, fondations : associez votre nom à des projets concrets de développement
+    à Fomboni et à la solidarité en Île-de-France.
+</EnTetePage>
+
+<section class="band proj" aria-labelledby="titre-pourquoi">
+    <div class="wrap">
+        <h2 id="titre-pourquoi">Pourquoi nous soutenir</h2>
+        <div class="grid">
+            <div><h3>Un impact visible</h3><p>Votre soutien finance un projet précis, et vous recevez des nouvelles et des photos de son avancement.</p></div>
+            <div><h3>De la visibilité</h3><p>Votre logo sur ce site et la mention de votre soutien lors de nos événements et dans nos communications.</p></div>
+            <div><h3>Plusieurs façons d'aider</h3><p>Don financier, don de matériel, compétences de vos salariés, ou soutien d'un événement.</p></div>
+        </div>
+
+        <h3 style="color:var(--y);margin-top:36px">Ils nous soutiennent</h3>
+        @* Au module 9, le bureau gérera ce mur de logos depuis l'espace admin (entité Partenaire). *@
+        <div class="logos">
+            @for (var i = 0; i < 4; i++)
+            {
+                <span>Votre logo ici</span>
+            }
+        </div>
+
+        <div class="mec">
+            <p><b>Parlons de votre projet de soutien.</b> Le bureau vous répond rapidement pour définir ensemble
+                la forme de partenariat qui vous convient.</p>
+            <a class="btn jaune" href="contact?sujet=Partenariat">Proposer un partenariat</a>
+        </div>
+    </div>
+</section>

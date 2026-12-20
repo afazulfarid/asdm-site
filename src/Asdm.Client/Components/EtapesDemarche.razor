@@ -1,0 +1,12 @@
+<ol class="steps">
+    @foreach (var (etape, i) in ContenuStatique.Etapes.Select((e, i) => (e, i)))
+    {
+        <li>
+            <b aria-hidden="true">@(i + 1)</b>
+            <div>
+                <h3>@etape.Titre</h3>
+                <p>@etape.Description</p>
+            </div>
+        </li>
+    }
+</ol>

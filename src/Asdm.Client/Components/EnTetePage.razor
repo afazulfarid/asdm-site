@@ -1,0 +1,15 @@
+@* Bandeau jaune en haut des pages intérieures. *@
+<section class="band page-head">
+    <div class="wrap">
+        <h1 tabindex="-1">@Titre</h1>
+        @if (ChildContent is not null)
+        {
+            <p>@ChildContent</p>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Titre { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

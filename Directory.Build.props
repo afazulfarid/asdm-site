@@ -1,0 +1,41 @@
+<Project>
+  <!--
+    Réglages communs à TOUS les projets de la solution.
+    MSBuild lit ce fichier automatiquement pour chaque .csproj situé en dessous.
+    On évite ainsi de répéter (et d'oublier) ces options dans chaque projet.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Types non nullables : le compilateur signale tout risque de NullReferenceException. -->
+    <Nullable>enable</Nullable>
+
+    <!-- Un avertissement est un bug en attente : il bloque la compilation. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Analyseurs .NET intégrés (qualité, performance, sécurité). -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+
+    <!-- Les règles de style de .editorconfig sont vérifiées à la compilation. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Les failles connues dans les paquets NuGet (même indirects) sont signalées. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+
+    <Authors>ASDM</Authors>
+    <Company>Association pour la Solidarité et le Développement de Monimoimdji</Company>
+    <NeutralLanguage>fr-FR</NeutralLanguage>
+  </PropertyGroup>
+
+  <!-- Réglages propres aux projets de tests. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('Tests'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- Les tests utilisent des noms de méthodes en français avec des « _ » : on assouplit cette règle. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+</Project>

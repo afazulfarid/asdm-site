@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Asdm.Application\Asdm.Application.csproj" />
+  </ItemGroup>
+
+</Project>

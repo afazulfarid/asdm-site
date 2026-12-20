@@ -1,0 +1,45 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" href="">
+            <img src="images/logo-asdm.jpg" alt="" width="48" height="48" />
+            <span>ASDM <span class="sr-only">– accueil</span></span>
+        </a>
+
+        <button type="button" class="menu" aria-expanded="@(menuOuvert ? "true" : "false")"
+                aria-controls="menu-principal" @onclick="BasculerMenu">
+            <i aria-hidden="true"></i>Menu
+        </button>
+
+        @* 5 entrées au maximum, « Faire un don » toujours visible (règle du plan). *@
+        <nav id="menu-principal" class="site-nav @(menuOuvert ? "open" : null)" aria-label="Menu principal">
+            <NavLink href="projets" ActiveClass="on">Nos projets</NavLink>
+            <NavLink href="evenements" ActiveClass="on">Événements et actualités</NavLink>
+            <NavLink href="partenaires" ActiveClass="on">Partenaires</NavLink>
+            <NavLink href="contact" ActiveClass="on">Contact</NavLink>
+            <NavLink href="soutenir" class="don" ActiveClass="on">Faire un don</NavLink>
+        </nav>
+    </div>
+</header>
+
+@code {
+    private bool menuOuvert;
+
+    private void BasculerMenu() => menuOuvert = !menuOuvert;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += FermerMenu;
+
+    // Sur téléphone, le menu se referme dès qu'on change de page.
+    private void FermerMenu(object? sender, LocationChangedEventArgs e)
+    {
+        if (menuOuvert)
+        {
+            menuOuvert = false;
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose() => Navigation.LocationChanged -= FermerMenu;
+}

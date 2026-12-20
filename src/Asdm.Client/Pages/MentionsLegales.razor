@@ -1,0 +1,25 @@
+@page "/mentions-legales"
+
+<Seo Titre="Mentions légales" Description="Mentions légales du site de l'ASDM." />
+
+<EnTetePage Titre="Mentions légales" />
+
+<section class="band legal">
+    <div class="wrap">
+        @* Les champs « à compléter » doivent être renseignés par le bureau avant la mise en ligne. *@
+        <dl>
+            <dt>Éditeur</dt>
+            <dd>@Association.Nom (@Association.Sigle), association loi 1901, @Association.Adresse</dd>
+            <dt>Numéro RNA</dt>
+            <dd class="blank">à compléter</dd>
+            <dt>Contact</dt>
+            <dd><a href="mailto:@Association.Email">@Association.Email</a></dd>
+            <dt>Responsable de la publication</dt>
+            <dd class="blank">à compléter (en général le président)</dd>
+            <dt>Hébergement</dt>
+            <dd>Microsoft Azure, région France Centre <span class="blank">(coordonnées complètes à compléter)</span></dd>
+            <dt>Paiements</dt>
+            <dd>HelloAsso, plateforme de paiement agréée</dd>
+        </dl>
+    </div>
+</section>

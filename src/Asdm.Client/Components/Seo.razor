@@ -1,0 +1,14 @@
+@* Titre de l'onglet et description pour Google, propres à chaque page. *@
+<PageTitle>@TitreComplet</PageTitle>
+<HeadContent>
+    <meta name="description" content="@Description" />
+    <meta property="og:title" content="@TitreComplet" />
+    <meta property="og:description" content="@Description" />
+</HeadContent>
+
+@code {
+    [Parameter, EditorRequired] public string Titre { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+
+    private string TitreComplet => $"{Titre} – ASDM";
+}

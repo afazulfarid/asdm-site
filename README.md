@@ -1,0 +1,61 @@
+# Site web de l'ASDM
+
+Site de l'**Association pour la Solidarité et le Développement de Monimoimdji** (association loi 1901, Neuilly-sur-Marne / Fomboni, Comores).
+
+- Site public : `www.asdm-monimoimdji.fr` (Blazor WebAssembly, Azure Static Web Apps)
+- API : `api.asdm-monimoimdji.fr` (ASP.NET Core 10, Azure Container Apps)
+- Base de données : Azure SQL Database (SQL Server), offre gratuite
+- Paiements : uniquement HelloAsso
+
+## Structure (Clean Architecture)
+
+```
+asdm-site/
+├─ src/
+│  ├─ Asdm.Domain/          entités et règles métier (ne dépend de rien)
+│  ├─ Asdm.Application/     cas d'usage, interfaces, DTO, validation
+│  ├─ Asdm.Infrastructure/  EF Core + SQL Server, e-mails, photos, HelloAsso
+│  ├─ Asdm.Api/             API ASP.NET Core (endpoints, Identity, CORS)
+│  └─ Asdm.Client/          site Blazor WebAssembly (pages publiques + /admin)
+├─ tests/
+│  ├─ Asdm.Domain.Tests/
+│  ├─ Asdm.Application.Tests/
+│  └─ Asdm.Api.IntegrationTests/
+├─ Directory.Build.props    réglages communs à tous les projets
+├─ .editorconfig            style de code
+└─ global.json              version du SDK .NET
+```
+
+Sens des dépendances : `Api → Infrastructure → Application → Domain`.
+Le site Blazor ne parle qu'à l'API, en HTTPS. Un test (`ArchitectureTests`) vérifie ces règles.
+
+## Démarrer
+
+Prérequis : SDK .NET 10, Git, Docker Desktop (SQL Server tourne dans Docker en local).
+
+```bash
+dotnet build     # compile toute la solution
+dotnet test      # lance les tests
+dotnet run --project src/Asdm.Api      # API  → /health
+dotnet run --project src/Asdm.Client   # site Blazor
+```
+
+## Avancement des modules
+
+| Module | Contenu | État |
+|---|---|---|
+| 0 | Poste de travail | ✅ |
+| 1 | Squelette de la solution | ✅ |
+| 2 | Pages publiques (Blazor) | ✅ |
+| 3 | Le Domaine | ⏳ |
+| 4 | La couche Application | ⏳ |
+| 5 | Base de données SQL Server | ⏳ |
+| 6 | L'API | ⏳ |
+| 7 | Espace admin | ⏳ |
+| 8 | Formulaire de contact | ⏳ |
+| 9 | Compteur HelloAsso | ⏳ |
+| 10 | Qualité | ⏳ |
+| 11 | Mise en ligne | ⏳ |
+
+Tout se développe et se teste en local (SQL Server dans Docker) jusqu'au module 10 ;
+la mise en ligne complète sur Azure arrive au module 11.

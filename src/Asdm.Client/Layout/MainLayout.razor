@@ -1,0 +1,14 @@
+@inherits LayoutComponentBase
+
+@* Mise en page commune à toutes les pages publiques. *@
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<SiteHeader />
+
+<main id="contenu" tabindex="-1">
+    <ErrorBoundary>
+        @Body
+    </ErrorBoundary>
+</main>
+
+<SiteFooter />

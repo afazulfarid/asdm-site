@@ -1,0 +1,39 @@
+@page "/soutenir"
+
+<Seo Titre="Faire un don"
+     Description="Soutenez les projets de l'ASDM à Fomboni : dons et événements culturels, paiement sécurisé sur HelloAsso." />
+
+<EnTetePage Titre="Donner et participer">
+    Votre don finance directement les projets de développement à Fomboni et l'aide aux plus démunis.
+</EnTetePage>
+
+<section class="band join" aria-labelledby="titre-campagnes">
+    <div class="wrap">
+        <h2 id="titre-campagnes">Nos campagnes</h2>
+        <p class="lead">
+            Tous les paiements se font sur HelloAsso, la plateforme de paiement des associations françaises :
+            sécurisé, sans frais pour l'association. Le site ne voit jamais vos coordonnées bancaires.
+        </p>
+        <div class="grid">
+            @foreach (var campagne in ContenuStatique.Campagnes.OrderByDescending(c => c.MiseEnAvant))
+            {
+                <CampagneCarte Campagne="campagne" />
+            }
+        </div>
+        <p class="small" style="margin-top:16px">
+            Montants et participants donnés à titre d'exemple : sur le site en ligne, ils viendront en direct
+            de HelloAsso et se mettront à jour à chaque paiement.
+        </p>
+    </div>
+</section>
+
+<section class="band" aria-labelledby="titre-autres">
+    <div class="wrap">
+        <h2 id="titre-autres">D'autres façons d'aider</h2>
+        <div class="grid">
+            <div class="m"><h3>Participer à un événement</h3><p>Nos soirées culturelles sont ouvertes à tous. <a href="evenements">Voir les événements</a></p></div>
+            <div class="m"><h3>Devenir bénévole</h3><p>Vous avez du temps ou des compétences à partager ? <a href="contact?sujet=Bénévolat">Écrivez-nous</a></p></div>
+            <div class="m"><h3>Soutenir en entreprise</h3><p>Mécénat, don de matériel, compétences de salariés. <a href="partenaires">Devenir partenaire</a></p></div>
+        </div>
+    </div>
+</section>

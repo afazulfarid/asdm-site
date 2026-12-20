@@ -1,0 +1,41 @@
+@page "/evenements"
+
+<Seo Titre="Événements et actualités"
+     Description="Les événements culturels ouverts à tous et les dernières nouvelles de l'ASDM et de ses projets à Fomboni." />
+
+<EnTetePage Titre="Événements et actualités">
+    Soirées culturelles, rencontres et nouvelles de nos projets : retrouvez ici la vie de l'association.
+</EnTetePage>
+
+<section class="band" aria-labelledby="titre-evenements">
+    <div class="wrap">
+        <h2 id="titre-evenements">Prochains événements</h2>
+        <p class="lead">Nos événements culturels sont ouverts à tous. L'inscription se fait en un clic sur HelloAsso.</p>
+        @if (ContenuStatique.Evenements.Count == 0)
+        {
+            <div class="vide" style="margin-top:20px">
+                <p style="margin:0"><b>Aucun événement programmé pour le moment.</b>
+                    Revenez bientôt, ou <a href="contact">écrivez-nous</a> pour être tenu informé.</p>
+            </div>
+        }
+        else
+        {
+            <div class="grid">
+                @foreach (var evenement in ContenuStatique.Evenements.OrderBy(e => e.Date))
+                {
+                    <EvenementCarte Evenement="evenement" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="band join" aria-labelledby="titre-actualites">
+    <div class="wrap">
+        <h2 id="titre-actualites">Actualités</h2>
+        @* Au module 7, les actualités datées viendront de l'API ; le bureau les publiera depuis l'espace admin. *@
+        <div class="vide" style="margin-top:20px">
+            <p style="margin:0">Les nouvelles de l'association et de ses projets seront publiées ici.</p>
+        </div>
+    </div>
+</section>

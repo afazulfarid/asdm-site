@@ -1,0 +1,17 @@
+<article class="event">
+    <h3>@Evenement.Titre</h3>
+    @* Date, lieu et prix visibles dès la liste (parcours « Trouver un événement »). *@
+    <ul class="meta">
+        <li><time datetime="@Evenement.Date.ToString("s")">@Format.Date(Evenement.Date) à @Format.Heure(Evenement.Date)</time></li>
+        <li>@Evenement.Lieu</li>
+        <li>@Evenement.Prix</li>
+    </ul>
+    <p>@Evenement.Description</p>
+    <a class="btn p" href="@Evenement.UrlInscription" target="_blank" rel="noopener">
+        S'inscrire sur HelloAsso<span class="sr-only"> (nouvel onglet)</span>
+    </a>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public Evenement Evenement { get; set; } = default!;
+}

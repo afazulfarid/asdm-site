@@ -1,0 +1,26 @@
+<div class="camp @(Campagne.MiseEnAvant ? "hl" : null)">
+    <span class="tag">@Campagne.LibelleType</span>
+    <h3>@Campagne.Nom</h3>
+    <p>@Campagne.Description</p>
+    <div>
+        <span class="big">@Format.Euros(Campagne.MontantCollecte)</span>
+        <span class="small">
+            @(Campagne.Objectif is { } objectif ? $"collectés sur {Format.Euros(objectif)}" : "collectés")
+            · @Campagne.Participants @Campagne.LibelleParticipants
+        </span>
+    </div>
+    @if (Campagne.Pourcentage is { } pct)
+    {
+        <div class="prog" role="img" aria-label="@pct % de l'objectif atteint">
+            <i style="width:@(pct)%"></i>
+        </div>
+    }
+    @* Un seul clic vers HelloAsso, dans un nouvel onglet. *@
+    <a class="btn p" href="@Campagne.Url" target="_blank" rel="noopener">
+        @Campagne.LibelleBouton<span class="sr-only"> (nouvel onglet)</span>
+    </a>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Campagne Campagne { get; set; } = default!;
+}

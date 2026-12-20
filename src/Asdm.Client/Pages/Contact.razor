@@ -1,0 +1,118 @@
+@page "/contact"
+
+<Seo Titre="Nous contacter"
+     Description="Une question, une envie de vous engager ou de proposer un partenariat ? Écrivez à l'ASDM." />
+
+<EnTetePage Titre="Nous contacter">
+    Une question, une envie de vous engager ou de proposer un partenariat ? Écrivez-nous.
+</EnTetePage>
+
+<section class="band">
+    <div class="wrap two">
+        <div>
+            <h2>Nos coordonnées</h2>
+            <dl>
+                <dt>Siège social</dt>
+                <dd>@Association.AdresseRue<br />@Association.AdresseVille</dd>
+                <dt>E-mail</dt>
+                <dd><a href="mailto:@Association.Email">@Association.Email</a></dd>
+            </dl>
+        </div>
+
+        <div>
+            <h2>Écrire un message</h2>
+            @if (envoye)
+            {
+                <p class="ok" role="status">
+                    <b>Merci @formulaire.Nom !</b> (Aperçu : le formulaire n'est pas encore relié à la boîte mail
+                    de l'association, ce message n'a pas été envoyé. Ce sera fait au module 10.)
+                </p>
+                <p style="margin-top:16px"><button type="button" class="btn" @onclick="Recommencer">Écrire un autre message</button></p>
+            }
+            else
+            {
+                <EditForm Model="formulaire" OnValidSubmit="EnvoyerAsync" FormName="contact">
+                    <DataAnnotationsValidator />
+
+                    <div class="row">
+                        <label>
+                            Nom
+                            <InputText @bind-Value="formulaire.Nom" autocomplete="name" />
+                            <ValidationMessage For="() => formulaire.Nom" />
+                        </label>
+                        <label>
+                            E-mail
+                            <InputText @bind-Value="formulaire.Email" type="email" autocomplete="email" />
+                            <ValidationMessage For="() => formulaire.Email" />
+                        </label>
+                    </div>
+
+                    <label>
+                        Sujet
+                        <InputSelect @bind-Value="formulaire.Sujet">
+                            @foreach (var sujet in ContactFormulaire.Sujets)
+                            {
+                                <option value="@sujet">@sujet</option>
+                            }
+                        </InputSelect>
+                    </label>
+
+                    <label>
+                        Message
+                        <InputTextArea @bind-Value="formulaire.Message" />
+                        <ValidationMessage For="() => formulaire.Message" />
+                    </label>
+
+                    <div>
+                        <label class="check">
+                            <InputCheckbox @bind-Value="formulaire.InformationLue" />
+                            <span>
+                                J'ai compris que mes données servent uniquement à me répondre. Elles sont conservées 12 mois
+                                puis supprimées. Je peux demander leur accès ou leur suppression à tout moment.
+                                <a href="confidentialite">Politique de confidentialité</a>
+                            </span>
+                        </label>
+                        <ValidationMessage For="() => formulaire.InformationLue" />
+                    </div>
+
+                    <button class="btn p" type="submit" style="justify-self:start" disabled="@envoiEnCours">
+                        @(envoiEnCours ? "Envoi en cours…" : "Envoyer")
+                    </button>
+                </EditForm>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    // Permet d'arriver avec un sujet déjà choisi, par exemple /contact?sujet=Partenariat.
+    [SupplyParameterFromQuery(Name = "sujet")]
+    public string? SujetDemande { get; set; }
+
+    private ContactFormulaire formulaire = new();
+    private bool envoiEnCours;
+    private bool envoye;
+
+    protected override void OnParametersSet()
+    {
+        if (SujetDemande is not null && ContactFormulaire.Sujets.Contains(SujetDemande))
+        {
+            formulaire.Sujet = SujetDemande;
+        }
+    }
+
+    private async Task EnvoyerAsync()
+    {
+        envoiEnCours = true;
+        // Module 10 : appel à l'API (POST /api/contact). Ici, on simule un court délai.
+        await Task.Delay(400);
+        envoiEnCours = false;
+        envoye = true;
+    }
+
+    private void Recommencer()
+    {
+        formulaire = new ContactFormulaire();
+        envoye = false;
+    }
+}
