@@ -1,4 +1,5 @@
 @page "/projets"
+@inject ApiAsdm Api
 
 <Seo Titre="Nos projets à Fomboni"
      Description="Les projets de développement menés par l'ASDM à Fomboni, capitale de l'île de Mohéli, aux Comores." />
@@ -11,14 +12,28 @@
 <section class="band" aria-labelledby="titre-liste">
     <div class="wrap">
         <h2 id="titre-liste">Projets en cours</h2>
-        @* Au module 7, cette liste viendra de l'API (avec pagination et fiche détaillée par projet). *@
-        <div class="vide">
-            <p><b>Les projets de l'association seront bientôt présentés ici.</b></p>
-            <p style="margin:0">
-                Chaque projet aura sa fiche avec des photos, ses partenaires et sa cagnotte HelloAsso
-                avec le montant collecté en direct.
-            </p>
-        </div>
+        <Chargement Charger="() => Api.ListerProjetsAsync(Numero)" Cle="Numero" Quoi="Les projets" Context="page">
+            @if (page.Total == 0)
+            {
+                <div class="vide">
+                    <p><b>Les projets de l'association seront bientôt présentés ici.</b></p>
+                    <p style="margin:0">
+                        Chaque projet aura sa fiche avec des photos, ses partenaires et sa cagnotte HelloAsso
+                        avec le montant collecté en direct.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="grid">
+                    @foreach (ProjetResumeApi projet in page.Elements)
+                    {
+                        <ProjetCarte Projet="projet" />
+                    }
+                </div>
+                <Pagination Page="page.Numero" NombreDePages="page.NombreDePages" Adresse="projets" />
+            }
+        </Chargement>
     </div>
 </section>
 
@@ -38,3 +53,10 @@
         <EtapesDemarche />
     </div>
 </section>
+
+@code {
+    /// <summary>Le numéro de page lu dans l'adresse : /projets?page=2.</summary>
+    [SupplyParameterFromQuery(Name = "page")] public int? PageDemandee { get; set; }
+
+    private int Numero => Math.Max(1, PageDemandee ?? 1);
+}

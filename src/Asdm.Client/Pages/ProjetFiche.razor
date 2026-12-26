@@ -1,0 +1,48 @@
+@page "/projets/{Slug}"
+@inject ApiAsdm Api
+
+<Chargement Charger="() => Api.LireProjetAsync(Slug)" Cle="Slug" Quoi="Les informations du projet" Context="projet">
+    @if (projet is null)
+    {
+        <Seo Titre="Projet introuvable" Description="Ce projet n'existe pas ou n'est plus présenté." />
+        <EnTetePage Titre="Projet introuvable">Ce projet n'existe pas ou n'est plus présenté sur le site.</EnTetePage>
+        <section class="band">
+            <div class="wrap btns" style="margin-top:0">
+                <a class="btn p" href="projets">Voir tous les projets</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <Seo Titre="@projet.Titre" Description="@projet.Resume" />
+        <EnTetePage Titre="@projet.Titre">@projet.Resume</EnTetePage>
+
+        <section class="band">
+            <div class="wrap">
+                <a class="retour" href="projets">← Tous les projets</a>
+                <p style="margin-top:0"><span class="tag">@Libelles.Domaine(projet.Domaine)</span></p>
+
+                @if (projet.Photos.Count > 0)
+                {
+                    <div class="galerie">
+                        @foreach (PhotoApi photo in projet.Photos)
+                        {
+                            <img src="@photo.Url" alt="@photo.TexteAlternatif" loading="lazy" width="800" height="600" />
+                        }
+                    </div>
+                }
+
+                <Paragraphes Texte="@projet.Description" />
+
+                <div class="btns">
+                    <a class="btn p" href="soutenir">Soutenir nos projets</a>
+                    <a class="btn" href="contact?sujet=Partenariat">Devenir partenaire</a>
+                </div>
+            </div>
+        </section>
+    }
+</Chargement>
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+}

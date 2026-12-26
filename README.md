@@ -31,17 +31,18 @@ Le site Blazor ne parle qu'à l'API, en HTTPS. Un test (`ArchitectureTests`) vé
 
 ## Démarrer
 
-Prérequis : SDK .NET 10, Git, SQL Server LocalDB (installé avec Visual Studio) et l'outil EF Core :
+Prérequis : SDK .NET 10, Git, SQL Server LocalDB (installé avec Visual Studio) et, pour créer des migrations, l'outil EF Core :
 `dotnet tool install --global dotnet-ef`. Docker Desktop sera nécessaire au module 10 (tests Testcontainers).
 
 ```bash
-dotnet ef database update --project src/Asdm.Infrastructure --startup-project src/Asdm.Infrastructure
-                 # crée ou met à jour la base locale « Asdm » (LocalDB)
 dotnet build     # compile toute la solution
-dotnet test      # lance les tests
-dotnet run --project src/Asdm.Api      # API  → /health
-dotnet run --project src/Asdm.Client   # site Blazor
+dotnet test      # lance les tests (ils créent puis suppriment leurs propres bases LocalDB)
+dotnet run --project src/Asdm.Api --launch-profile https      # API → https://localhost:7188/scalar
+dotnet run --project src/Asdm.Client --launch-profile https   # site → https://localhost:7139
 ```
+
+En développement, l'API crée et met à jour la base locale « Asdm » toute seule au démarrage, et la remplit
+de données de démonstration fictives (« Exemple : … »). La documentation de l'API (OpenAPI) s'ouvre sur `/scalar`.
 
 ## Avancement des modules
 
@@ -53,7 +54,7 @@ dotnet run --project src/Asdm.Client   # site Blazor
 | 3 | Le Domaine | ✅ |
 | 4 | La couche Application | ✅ |
 | 5 | Base de données SQL Server | ✅ |
-| 6 | L'API | ⏳ |
+| 6 | L'API | ✅ |
 | 7 | Espace admin | ⏳ |
 | 8 | Formulaire de contact | ⏳ |
 | 9 | Compteur HelloAsso | ⏳ |

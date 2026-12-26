@@ -1,0 +1,21 @@
+@inject ApiAsdm Api
+
+@* Les campagnes HelloAsso en cours, lues dans l'API (accueil et page Soutenir). *@
+<Chargement Charger="Api.ListerCampagnesAsync" Quoi="Les campagnes" Context="campagnes">
+    @if (campagnes.Count == 0)
+    {
+        <div class="vide" style="margin-top:20px">
+            <p style="margin:0">Aucune campagne en cours pour le moment.
+                Vous pouvez toujours <a href="contact?sujet=Don">nous écrire</a> pour soutenir l'association.</p>
+        </div>
+    }
+    else
+    {
+        <div class="grid">
+            @foreach (CampagneApi campagne in campagnes)
+            {
+                <CampagneCarte Campagne="campagne.VersAffichage()" />
+            }
+        </div>
+    }
+</Chargement>

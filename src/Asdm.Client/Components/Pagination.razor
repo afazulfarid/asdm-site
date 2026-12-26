@@ -1,0 +1,25 @@
+@* Liens « précédente / suivante » : de vrais liens (?page=2), que Google peut suivre. *@
+@if (NombreDePages > 1)
+{
+    <nav class="pager" aria-label="Pages">
+        @if (Page > 1)
+        {
+            <a class="btn" href="@Lien(Page - 1)">← Page précédente</a>
+        }
+        <span class="small">Page @Page sur @NombreDePages</span>
+        @if (Page < NombreDePages)
+        {
+            <a class="btn" href="@Lien(Page + 1)">Page suivante →</a>
+        }
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired] public int Page { get; set; }
+    [Parameter, EditorRequired] public int NombreDePages { get; set; }
+
+    /// <summary>Adresse de la page de liste, sans paramètre (« projets »).</summary>
+    [Parameter, EditorRequired] public string Adresse { get; set; } = "";
+
+    private string Lien(int page) => page == 1 ? Adresse : $"{Adresse}?page={page}";
+}

@@ -60,15 +60,7 @@
             Tous les paiements se font sur HelloAsso, la plateforme de paiement des associations françaises :
             sécurisé, sans frais pour l'association.
         </p>
-        <div class="grid">
-            @foreach (var campagne in ContenuStatique.Campagnes)
-            {
-                <CampagneCarte Campagne="campagne" />
-            }
-        </div>
-        <p class="small" style="margin-top:16px">
-            Montants donnés à titre d'exemple : sur le site en ligne, ils viendront en direct de HelloAsso.
-        </p>
+        <ListeCampagnes />
     </div>
 </section>
 

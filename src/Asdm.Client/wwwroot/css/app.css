@@ -171,6 +171,23 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--sea); outline-o
 .event .btn { margin-top: auto; align-self: flex-start; }
 .vide { background: var(--card); border: 2px dashed var(--line); border-radius: 18px; padding: 28px; color: var(--mute); }
 
+/* ---------- Contenus venus de l'API (projets, actualités) ---------- */
+.attente { color: var(--mute); font-weight: 700; margin-top: 20px; }
+.carte { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+.carte img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: #fff; }
+.carte .corps { padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.carte h3 { margin: 0; }
+.carte h3 a { color: inherit; }
+.carte p { margin: 0; color: var(--mute); font-size: 16px; }
+.date { font-weight: 700; font-size: 15px; color: var(--g); }
+.pager { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; margin-top: 28px; }
+.retour { display: inline-block; margin-bottom: 18px; font-weight: 700; }
+.galerie { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin: 0 0 28px; }
+.galerie img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; display: block; background: #fff; }
+.galerie img:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.texte { max-width: 70ch; }
+.texte p { white-space: pre-line; }
+
 /* ---------- Partenaires ---------- */
 .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
 .logos span {
