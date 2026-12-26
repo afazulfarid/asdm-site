@@ -31,9 +31,12 @@ Le site Blazor ne parle qu'à l'API, en HTTPS. Un test (`ArchitectureTests`) vé
 
 ## Démarrer
 
-Prérequis : SDK .NET 10, Git, Docker Desktop (SQL Server tourne dans Docker en local).
+Prérequis : SDK .NET 10, Git, SQL Server LocalDB (installé avec Visual Studio) et l'outil EF Core :
+`dotnet tool install --global dotnet-ef`. Docker Desktop sera nécessaire au module 10 (tests Testcontainers).
 
 ```bash
+dotnet ef database update --project src/Asdm.Infrastructure --startup-project src/Asdm.Infrastructure
+                 # crée ou met à jour la base locale « Asdm » (LocalDB)
 dotnet build     # compile toute la solution
 dotnet test      # lance les tests
 dotnet run --project src/Asdm.Api      # API  → /health
@@ -49,7 +52,7 @@ dotnet run --project src/Asdm.Client   # site Blazor
 | 2 | Pages publiques (Blazor) | ✅ |
 | 3 | Le Domaine | ✅ |
 | 4 | La couche Application | ✅ |
-| 5 | Base de données SQL Server | ⏳ |
+| 5 | Base de données SQL Server | ✅ |
 | 6 | L'API | ⏳ |
 | 7 | Espace admin | ⏳ |
 | 8 | Formulaire de contact | ⏳ |

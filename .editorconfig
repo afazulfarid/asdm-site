@@ -387,3 +387,7 @@ dotnet_naming_style.s_camelcase.required_suffix =
 dotnet_naming_style.s_camelcase.word_separator = 
 dotnet_naming_style.s_camelcase.capitalization = camel_case
 
+# Migrations EF Core : code généré par « dotnet ef », jamais modifié à la main.
+# Les analyseurs et dotnet format l'ignorent.
+[src/Asdm.Infrastructure/Persistance/Migrations/*.cs]
+generated_code = true

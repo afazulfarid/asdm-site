@@ -27,7 +27,8 @@ public abstract class Entite : IEquatable<Entite>
         Id = id;
     }
 
-    public Guid Id { get; }
+    /// <remarks><c>private init</c> : fixé à la création, jamais modifiable ensuite ; EF Core peut le renseigner en relisant la base.</remarks>
+    public Guid Id { get; private init; }
 
     public bool Equals(Entite? other) =>
         other is not null && other.GetType() == GetType() && other.Id == Id;
