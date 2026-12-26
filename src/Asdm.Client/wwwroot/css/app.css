@@ -72,7 +72,8 @@ img { max-width: 100%; height: auto; }
     font: 700 16px Nunito, sans-serif; cursor: pointer; align-items: center; gap: 8px;
 }
 .menu i { display: block; width: 18px; height: 2px; background: #fff; box-shadow: 0 -6px 0 #fff, 0 6px 0 #fff; }
-@media (max-width: 860px) {
+/* 960 px : en dessous, les 6 entrées ne tiennent plus sur une ligne, on passe au bouton « Menu ». */
+@media (max-width: 960px) {
     .menu { display: inline-flex; }
     .site-nav { display: none; width: 100%; flex-direction: column; margin: 4px 0 8px; }
     .site-nav.open { display: flex; }
