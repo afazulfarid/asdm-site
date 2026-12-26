@@ -25,6 +25,12 @@
     <!-- Les failles connues dans les paquets NuGet (même indirects) sont signalées. -->
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
+    <!--
+      NU1900 = « impossible de télécharger la liste des failles » (pas d'internet, NuGet injoignable).
+      Ce n'est pas une faille : ça reste un simple avertissement, pour pouvoir compiler hors ligne.
+      Les vraies failles (NU1901 à NU1904) restent bloquantes.
+    -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1900</WarningsNotAsErrors>
 
     <Authors>ASDM</Authors>
     <Company>Association pour la Solidarité et le Développement de Monimoimdji</Company>

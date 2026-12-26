@@ -47,7 +47,7 @@ dotnet run --project src/Asdm.Client   # site Blazor
 | 0 | Poste de travail | ✅ |
 | 1 | Squelette de la solution | ✅ |
 | 2 | Pages publiques (Blazor) | ✅ |
-| 3 | Le Domaine | ⏳ |
+| 3 | Le Domaine | ✅ |
 | 4 | La couche Application | ⏳ |
 | 5 | Base de données SQL Server | ⏳ |
 | 6 | L'API | ⏳ |
