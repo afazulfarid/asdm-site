@@ -16,6 +16,12 @@ public sealed class Evenement : ContenuPubliable
 
     private Evenement(Donnees donnees) => Appliquer(donnees);
 
+    // Réservé à EF Core, qui relit les valeurs en base puis les replace une à une.
+    // Privé : impossible de créer un événement sans passer par Creer et ses règles.
+    private Evenement()
+    {
+    }
+
     public string Titre { get; private set; } = "";
 
     public DateTimeOffset Debut { get; private set; }

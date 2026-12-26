@@ -1,0 +1,47 @@
+using Asdm.Application.Abstractions;
+using Asdm.Application.Campagnes;
+using Asdm.Application.Contact;
+using Asdm.Application.Projets;
+using Asdm.Infrastructure.Persistance;
+using Asdm.Infrastructure.Persistance.Depots;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Asdm.Infrastructure;
+
+/// <summary>
+/// Branche les implémentations sur les interfaces de la couche Application.
+/// L'API appellera <c>builder.Services.AddInfrastructure(chaine)</c> dans Program.cs (module 6) :
+/// c'est le SEUL endroit où l'API « voit » l'Infrastructure.
+/// </summary>
+public static class InjectionDependances
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, string chaineConnexion)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(chaineConnexion);
+
+        services.AddDbContext<AsdmDbContext>(options => options.UseSqlServer(
+            chaineConnexion,
+            // La base gratuite d'Azure se met en pause : la première connexion peut échouer le temps
+            // qu'elle se réveille. EF Core réessaie alors automatiquement quelques fois.
+            sql => sql.EnableRetryOnFailure()));
+
+        services.AddScoped<IUniteDeTravail>(sp => sp.GetRequiredService<AsdmDbContext>());
+
+        // Une instance de dépôt par requête, exposée sous ses deux interfaces.
+        services.AddScoped<ProjetDepot>();
+        services.AddScoped<IProjetReader>(sp => sp.GetRequiredService<ProjetDepot>());
+        services.AddScoped<IProjetWriter>(sp => sp.GetRequiredService<ProjetDepot>());
+
+        services.AddScoped<CampagneDepot>();
+        services.AddScoped<ICampagneReader>(sp => sp.GetRequiredService<CampagneDepot>());
+        services.AddScoped<ICampagneWriter>(sp => sp.GetRequiredService<CampagneDepot>());
+
+        services.AddScoped<MessageContactDepot>();
+        services.AddScoped<IMessageContactReader>(sp => sp.GetRequiredService<MessageContactDepot>());
+        services.AddScoped<IMessageContactWriter>(sp => sp.GetRequiredService<MessageContactDepot>());
+
+        return services;
+    }
+}
