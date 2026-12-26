@@ -13,8 +13,11 @@
             <i aria-hidden="true"></i>Menu
         </button>
 
-        @* 5 entrées au maximum, « Faire un don » toujours visible (règle du plan). *@
+        @* « Faire un don » toujours visible et en dernier (règle du plan). *@
         <nav id="menu-principal" class="site-nav @(menuOuvert ? "open" : null)" aria-label="Menu principal">
+            @* Match="All" : sans lui, « Accueil » (adresse vide) serait surligné sur toutes les pages,
+               car NavLink compare par défaut le début de l'adresse. *@
+            <NavLink href="" Match="NavLinkMatch.All" ActiveClass="on">Accueil</NavLink>
             <NavLink href="projets" ActiveClass="on">Nos projets</NavLink>
             <NavLink href="evenements" ActiveClass="on">Événements et actualités</NavLink>
             <NavLink href="partenaires" ActiveClass="on">Partenaires</NavLink>
