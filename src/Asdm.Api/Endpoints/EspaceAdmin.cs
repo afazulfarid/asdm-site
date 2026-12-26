@@ -4,6 +4,7 @@ using Asdm.Application.Campagnes;
 using Asdm.Application.Commun;
 using Asdm.Application.Contact;
 using Asdm.Application.Projets;
+using Asdm.Application.TableauDeBord;
 using Asdm.Domain.Projets;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -30,6 +31,8 @@ public static class EspaceAdmin
 
     public sealed record IdentifiantCree(Guid Id);
 
+    public sealed record NombreMessages(int Nombre);
+
     /// <summary>Un peu plus que la taille maximale d'une photo, pour laisser la place à l'enveloppe du formulaire.</summary>
     private const long TailleMaxRequetePhoto = VerificationImage.TailleMax + (512 * 1024);
 
@@ -39,6 +42,10 @@ public static class EspaceAdmin
     public static IEndpointRouteBuilder MapEspaceAdmin(this IEndpointRouteBuilder app)
     {
         RouteGroupBuilder admin = app.MapGroup("/api/admin").RequireAuthorization(Politiques.Bureau);
+
+        admin.MapGet("/tableau-de-bord", async (ConsulterTableauDeBord cas, CancellationToken a) => TypedResults.Ok(await cas.ExecuterAsync(a)))
+            .WithTags("Admin : tableau de bord")
+            .WithSummary("Les chiffres clés et la liste de ce qui est à traiter, pour l'accueil de l'espace admin.");
 
         RouteGroupBuilder projets = admin.MapGroup("/projets").WithTags("Admin : projets");
         projets.MapGet("", async (ConsulterProjetsAdmin cas, CancellationToken a) => TypedResults.Ok(await cas.ListerAsync(a)));
@@ -88,6 +95,8 @@ public static class EspaceAdmin
         messages.MapGet("", async (ConsulterMessages cas, CancellationToken a, int page = 1, int taille = TailleMessages) =>
             VersHttp(await cas.ListerAsync(page, taille, a)))
             .WithSummary("Les messages reçus par le formulaire de contact, les plus récents d'abord.");
+        messages.MapGet("/non-lus", async (CompterMessagesNonLus cas, CancellationToken a) => TypedResults.Ok(new NombreMessages(await cas.ExecuterAsync(a))))
+            .WithSummary("Le nombre de messages non lus (badge du menu).");
         messages.MapPost("/{id:guid}/lecture", async (Guid id, MarquerMessageLu cas, CancellationToken a) => VersHttp(await cas.ExecuterAsync(id, a)))
             .WithSummary("Marque le message comme lu.");
         messages.MapDelete("/{id:guid}", async (Guid id, SupprimerMessage cas, CancellationToken a) => VersHttp(await cas.ExecuterAsync(id, a)))
