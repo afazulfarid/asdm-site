@@ -63,7 +63,7 @@ public sealed class MessageContact : Entite
 
     /// <summary>
     /// Règle RGPD : vrai quand le message a dépassé la durée de conservation.
-    /// Une tâche planifiée supprimera ces messages chaque jour (module 8).
+    /// La tâche planifiée de l'API supprime ces messages chaque jour.
     /// </summary>
     public bool DoitEtreSupprime(DateTimeOffset maintenant, TimeSpan dureeConservation)
     {

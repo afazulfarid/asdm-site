@@ -5,13 +5,13 @@ using Microsoft.Extensions.Logging;
 namespace Asdm.Infrastructure.Courriel;
 
 /// <summary>
-/// Implémentation D'ATTENTE de <see cref="IEmailSender"/> : elle n'envoie rien.
-/// Le vrai envoi (Brevo) arrive au module 8 avec le formulaire de contact, et remplacera cette classe.
+/// Implémentation de <see cref="IEmailSender"/> qui N'ENVOIE RIEN : elle sert en local tant que Brevo
+/// n'est pas configuré (pas de clé d'API dans les secrets).
 /// </summary>
 /// <remarks>
-/// Elle existe parce qu'au démarrage, ASP.NET Core vérifie que TOUS les services enregistrés peuvent être créés :
-/// sans elle, l'API refuserait de démarrer. Le journal ne contient ni l'adresse, ni le sujet, ni le texte
-/// de l'e-mail (données personnelles, RGPD).
+/// Le formulaire de contact marche quand même : le message est enregistré et apparaît dans l'espace admin.
+/// En production, l'API refuse de démarrer sans Brevo (voir Program.cs) : on ne perd pas d'e-mails sans le savoir.
+/// Le journal ne contient ni l'adresse, ni le sujet, ni le texte de l'e-mail (données personnelles, RGPD).
 /// </remarks>
 internal sealed partial class EmailNonEnvoye(ILogger<EmailNonEnvoye> journal) : IEmailSender
 {
@@ -21,6 +21,7 @@ internal sealed partial class EmailNonEnvoye(ILogger<EmailNonEnvoye> journal) : 
         return Task.CompletedTask;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "E-mail NON envoyé : l'envoi réel sera branché au module 8.")]
+    [LoggerMessage(Level = LogLevel.Warning,
+        Message = "E-mail NON envoyé : Brevo n'est pas configuré (secrets « Brevo:CleApi » et « Brevo:EmailExpediteur »).")]
     private static partial void Signaler(ILogger journal);
 }

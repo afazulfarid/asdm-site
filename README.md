@@ -58,6 +58,26 @@ dotnet run --project src/Asdm.Api -- reinitialiser-compte-bureau prenom.nom@exem
 (application Google Authenticator, Microsoft Authenticator ou FreeOTP) avant de pouvoir modifier le site.
 En local, les photos téléversées vont dans `src/Asdm.Api/photos-televersees/` (ignoré par Git).
 
+### Formulaire de contact et e-mails (Brevo)
+
+Un message envoyé sur `/contact` est enregistré en base, puis le bureau est prévenu par e-mail (adresse
+`Contact:EmailBureau` d'`appsettings.json`). Les messages se lisent dans l'espace du bureau, rubrique « Messages ».
+Ils sont supprimés automatiquement après 12 mois (`Contact:DureeConservationJours`) par une tâche planifiée de l'API.
+Anti-spam : champ piège invisible pour les humains, et 5 messages au plus par adresse IP toutes les 10 minutes.
+
+Sans configuration, rien n'est envoyé en local (un avertissement s'affiche dans le journal de l'API), mais le
+formulaire fonctionne et les messages apparaissent dans l'espace du bureau. Pour envoyer de vrais e-mails, créez
+un compte gratuit sur [Brevo](https://www.brevo.com), validez une adresse d'expédition, puis rangez la clé d'API
+dans les secrets locaux (jamais dans un fichier du dépôt) :
+
+```bash
+dotnet user-secrets set "Brevo:CleApi" "xkeysib-…" --project src/Asdm.Api
+dotnet user-secrets set "Brevo:EmailExpediteur" "adresse.validee@exemple.fr" --project src/Asdm.Api
+```
+
+Les tests n'envoient jamais de vrai e-mail, même avec une clé configurée. En production, l'API refuse de démarrer
+si Brevo n'est pas configuré.
+
 ## Avancement des modules
 
 | Module | Contenu | État |
@@ -70,7 +90,7 @@ En local, les photos téléversées vont dans `src/Asdm.Api/photos-televersees/`
 | 5 | Base de données SQL Server | ✅ |
 | 6 | L'API | ✅ |
 | 7 | Espace admin | ✅ |
-| 8 | Formulaire de contact | ⏳ |
+| 8 | Formulaire de contact | ✅ |
 | 9 | Compteur HelloAsso | ⏳ |
 | 10 | Qualité | ⏳ |
 | 11 | Mise en ligne | ⏳ |

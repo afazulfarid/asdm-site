@@ -16,6 +16,12 @@ public sealed class ContactOptions
 
     /// <summary>RGPD : durée de conservation des messages, fixée par le bureau (1 an par défaut).</summary>
     public int DureeConservationJours { get; set; } = 365;
+
+    /// <summary>Anti-spam : nombre de messages acceptés depuis une même adresse IP pendant <see cref="FenetreMinutes"/>.</summary>
+    public int EnvoisParFenetre { get; set; } = 5;
+
+    /// <summary>Durée de la fenêtre de limitation, en minutes.</summary>
+    public int FenetreMinutes { get; set; } = 10;
 }
 
 /// <summary>Un message vu dans l'espace admin.</summary>

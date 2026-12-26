@@ -12,6 +12,8 @@
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" />
     <!-- Comptes du bureau : tables et stockage EF Core d'ASP.NET Core Identity. -->
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <!-- Usine à clients HTTP (AddHttpClient) : appels à l'API de Brevo, puis de HelloAsso au module 9. -->
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>

@@ -4,6 +4,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using Asdm.Client.Api;
+
 namespace Asdm.Client.Admin;
 
 /// <summary>
@@ -140,6 +142,17 @@ public sealed class ApiAdmin(HttpClient http, SessionBureau session)
     public Task<Reponse> MettreCampagneEnAvantAsync(Guid id) => ActionAsync(HttpMethod.Post, $"api/admin/campagnes/{id}/mise-en-avant");
 
     public Task<Reponse> CloturerCampagneAsync(Guid id) => ActionAsync(HttpMethod.Post, $"api/admin/campagnes/{id}/cloture");
+
+    // ---------- Messages de contact ----------
+
+    public const int TailleMessages = 20;
+
+    public Task<PageApi<MessageContactApi>> ListerMessagesAsync(int page) =>
+        LireAsync<PageApi<MessageContactApi>>($"api/admin/messages?page={page}&taille={TailleMessages}");
+
+    public Task<Reponse> MarquerMessageLuAsync(Guid id) => ActionAsync(HttpMethod.Post, $"api/admin/messages/{id}/lecture");
+
+    public Task<Reponse> SupprimerMessageAsync(Guid id) => ActionAsync(HttpMethod.Delete, $"api/admin/messages/{id}");
 
     // ---------- Mécanique commune ----------
 

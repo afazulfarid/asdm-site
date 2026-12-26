@@ -68,12 +68,42 @@ public class EnvoyerMessageContactTests
     }
 
     [Fact]
-    public async Task Une_annulation_n_est_pas_avalee()
+    public async Task Une_annulation_par_le_visiteur_n_est_pas_avalee()
     {
         // Le visiteur a fermé la page : on arrête vraiment, sans faire semblant d'avoir réussi.
+        using CancellationTokenSource abandon = new();
         _emails.EnvoyerAsync(Arg.Any<EmailSortant>(), Arg.Any<CancellationToken>())
-            .Returns(Task.FromException(new OperationCanceledException()));
+            .Returns(_ =>
+            {
+                abandon.Cancel();
+                return Task.FromException(new OperationCanceledException(abandon.Token));
+            });
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => CasUsage().ExecuterAsync(Commande(), CancellationToken.None));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => CasUsage().ExecuterAsync(Commande(), abandon.Token));
+    }
+
+    [Fact]
+    public async Task Un_service_d_emails_trop_lent_ne_fait_pas_echouer_l_envoi()
+    {
+        // Le délai dépassé de HttpClient lève aussi une annulation (TaskCanceledException),
+        // alors que le visiteur, lui, n'a rien annulé : son message est enregistré, c'est un succès.
+        _emails.EnvoyerAsync(Arg.Any<EmailSortant>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException(new TaskCanceledException("Délai dépassé")));
+
+        Resultat resultat = await CasUsage().ExecuterAsync(Commande(), CancellationToken.None);
+
+        Assert.True(resultat.EstReussi);
+        _ecriture.Received(1).Ajouter(Arg.Any<MessageContact>());
+    }
+
+    [Fact]
+    public async Task Un_robot_qui_remplit_le_champ_piege_recoit_un_succes_mais_rien_n_est_enregistre()
+    {
+        Resultat resultat = await CasUsage().ExecuterAsync(
+            Commande() with { SiteWeb = "https://spam.example" }, CancellationToken.None);
+
+        Assert.True(resultat.EstReussi);
+        _ecriture.DidNotReceiveWithAnyArgs().Ajouter(default!);
+        await _emails.DidNotReceiveWithAnyArgs().EnvoyerAsync(default!, default);
     }
 }

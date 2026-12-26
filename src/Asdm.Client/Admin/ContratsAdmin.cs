@@ -71,3 +71,6 @@ public sealed record Reponse(bool Reussie, string? Message = null, Guid? Id = nu
 
 /// <summary>Résultat d'une tentative de connexion.</summary>
 public sealed record ResultatConnexion(bool Reussie, bool CodeRequis, string? Message);
+/// <summary>Un message reçu par le formulaire de contact.</summary>
+public sealed record MessageContactApi(
+    Guid Id, string Nom, string Email, SujetContact Sujet, string Message, DateTimeOffset RecuLe, bool EstLu);

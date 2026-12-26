@@ -19,7 +19,8 @@ public static class InjectionDependances
         // L'horloge réelle. « TryAdd » : un test peut avoir enregistré une fausse horloge avant.
         services.TryAddSingleton(TimeProvider.System);
 
-        // Scoped = une instance par requête HTTP (les durées de vie seront détaillées au module 8).
+        // Scoped = une instance par requête HTTP : un cas d'usage utilise le DbContext de la requête,
+        // qui est lui-même Scoped. Un service ne doit jamais dépendre d'un service qui vit MOINS longtemps que lui.
         services.AddScoped<ConsulterProjets>();
         services.AddScoped<CreerProjet>();
         services.AddScoped<ModifierProjet>();
@@ -48,6 +49,7 @@ public static class InjectionDependances
         services.AddScoped<EnvoyerMessageContact>();
         services.AddScoped<ConsulterMessages>();
         services.AddScoped<MarquerMessageLu>();
+        services.AddScoped<SupprimerMessage>();
         services.AddScoped<SupprimerMessagesExpires>();
 
         return services;

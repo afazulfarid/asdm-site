@@ -14,4 +14,10 @@ public static class Libelles
         DomaineProjet.AideAuxPlusDemunis => "Aide aux plus démunis",
         _ => domaine.ToString(),
     };
+
+    public static string Sujet(SujetContact sujet) => sujet switch
+    {
+        SujetContact.Benevolat => "Bénévolat",
+        _ => sujet.ToString(),
+    };
 }
