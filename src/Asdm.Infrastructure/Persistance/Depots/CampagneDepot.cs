@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Asdm.Infrastructure.Persistance.Depots;
 
-internal sealed class CampagneDepot(AsdmDbContext db) : ICampagneReader, ICampagneWriter
+internal sealed class CampagneDepot(AsdmDbContext db) : ICampagneReader, ICampagneWriter, ICampagneAdminReader
 {
     public async Task<IReadOnlyList<CampagneDto>> ListerActivesAsync(CancellationToken annulation)
     {
@@ -25,6 +25,19 @@ internal sealed class CampagneDepot(AsdmDbContext db) : ICampagneReader, ICampag
         await db.Campagnes.Where(c => c.EstMiseEnAvant).ToListAsync(annulation);
 
     public void Ajouter(Campagne campagne) => db.Campagnes.Add(campagne);
+
+    public async Task<IReadOnlyList<CampagneAdmin>> ListerToutesAsync(CancellationToken annulation)
+    {
+        List<Campagne> campagnes = await db.Campagnes.AsNoTracking()
+            .OrderBy(c => c.EstCloturee)
+            .ThenByDescending(c => c.EstMiseEnAvant)
+            .ThenBy(c => c.Nom)
+            .ToListAsync(annulation);
+
+        return [.. campagnes.Select(c => new CampagneAdmin(
+            c.Id, c.Type, c.Nom, c.Description, c.Lien.Url, c.Objectif?.Euros, c.Compteur.MontantCollecte.Euros,
+            c.Compteur.Participants, c.Compteur.MisAJourLe, c.EstMiseEnAvant, c.EstCloturee))];
+    }
 
     private static CampagneDto VersDto(Campagne c) => new(
         c.Id,

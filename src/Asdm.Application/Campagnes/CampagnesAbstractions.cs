@@ -31,3 +31,23 @@ public interface ICampagneWriter
 
     void Ajouter(Campagne campagne);
 }
+/// <summary>Une campagne vue par le bureau, clôturée ou non.</summary>
+public sealed record CampagneAdmin(
+    Guid Id,
+    TypeCampagne Type,
+    string Nom,
+    string Description,
+    Uri Lien,
+    decimal? Objectif,
+    decimal MontantCollecte,
+    int Participants,
+    DateTimeOffset? CompteurMisAJourLe,
+    bool EstMiseEnAvant,
+    bool EstCloturee);
+
+/// <summary>Lecture des campagnes pour l'espace admin.</summary>
+public interface ICampagneAdminReader
+{
+    /// <summary>Toutes les campagnes : en cours d'abord (celle à la une en tête), puis les clôturées.</summary>
+    Task<IReadOnlyList<CampagneAdmin>> ListerToutesAsync(CancellationToken annulation);
+}

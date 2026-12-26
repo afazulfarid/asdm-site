@@ -1,0 +1,53 @@
+@inherits LayoutComponentBase
+@inject ApiAdmin Api
+@inject NavigationManager Navigation
+
+@* Mise en page de l'espace admin : sobre, et jamais indexée par les moteurs de recherche. *@
+<HeadContent>
+    <meta name="robots" content="noindex, nofollow" />
+</HeadContent>
+
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<header class="site-header admin">
+    <div class="wrap">
+        <a class="brand" href="admin">
+            <img src="images/logo-asdm.jpg" alt="" width="40" height="40" />
+            <span>Espace du bureau</span>
+        </a>
+
+        <AuthorizeView Policy="@EtatConnexion.PolitiqueBureau">
+            <nav class="site-nav" aria-label="Menu de l'espace admin">
+                <NavLink href="admin" Match="NavLinkMatch.All" ActiveClass="on">Tableau de bord</NavLink>
+                <NavLink href="admin/projets" ActiveClass="on">Projets</NavLink>
+                <NavLink href="admin/actualites" ActiveClass="on">Actualités</NavLink>
+                <NavLink href="admin/campagnes" ActiveClass="on">Campagnes</NavLink>
+            </nav>
+        </AuthorizeView>
+
+        <AuthorizeView>
+            <div class="compte">
+                <span class="small">@context.User.Identity?.Name</span>
+                <button type="button" class="btn petit" @onclick="SeDeconnecterAsync">Se déconnecter</button>
+            </div>
+        </AuthorizeView>
+    </div>
+</header>
+
+<main id="contenu" tabindex="-1">
+    <ErrorBoundary>
+        @Body
+    </ErrorBoundary>
+</main>
+
+<footer class="admin-pied">
+    <div class="wrap small"><a href="">Voir le site public</a></div>
+</footer>
+
+@code {
+    private async Task SeDeconnecterAsync()
+    {
+        await Api.SeDeconnecterAsync();
+        Navigation.NavigateTo("admin/connexion");
+    }
+}

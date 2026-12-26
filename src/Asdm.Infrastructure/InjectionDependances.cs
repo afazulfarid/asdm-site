@@ -6,6 +6,7 @@ using Asdm.Application.Projets;
 using Asdm.Infrastructure.Courriel;
 using Asdm.Infrastructure.Persistance;
 using Asdm.Infrastructure.Persistance.Depots;
+using Asdm.Infrastructure.Photos;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,18 +42,27 @@ public static class InjectionDependances
         services.AddScoped<ProjetDepot>();
         services.AddScoped<IProjetReader>(sp => sp.GetRequiredService<ProjetDepot>());
         services.AddScoped<IProjetWriter>(sp => sp.GetRequiredService<ProjetDepot>());
+        services.AddScoped<IProjetAdminReader>(sp => sp.GetRequiredService<ProjetDepot>());
 
-        services.AddScoped<IActualiteReader, ActualiteDepot>();
+        services.AddScoped<ActualiteDepot>();
+        services.AddScoped<IActualiteReader>(sp => sp.GetRequiredService<ActualiteDepot>());
+        services.AddScoped<IActualiteAdminReader>(sp => sp.GetRequiredService<ActualiteDepot>());
+        services.AddScoped<IActualiteWriter>(sp => sp.GetRequiredService<ActualiteDepot>());
 
         services.AddScoped<CampagneDepot>();
         services.AddScoped<ICampagneReader>(sp => sp.GetRequiredService<CampagneDepot>());
         services.AddScoped<ICampagneWriter>(sp => sp.GetRequiredService<CampagneDepot>());
+        services.AddScoped<ICampagneAdminReader>(sp => sp.GetRequiredService<CampagneDepot>());
 
         services.AddScoped<MessageContactDepot>();
         services.AddScoped<IMessageContactReader>(sp => sp.GetRequiredService<MessageContactDepot>());
         services.AddScoped<IMessageContactWriter>(sp => sp.GetRequiredService<MessageContactDepot>());
 
         services.AddScoped<IEmailSender, EmailNonEnvoye>(); // remplacé par Brevo au module 8
+
+        // Photos : sur le disque de l'API pour l'instant (réglages : section « Photos »).
+        services.AddOptions<StockagePhotosOptions>().BindConfiguration(StockagePhotosOptions.Section);
+        services.AddSingleton<IStockagePhotos, StockagePhotosLocal>();
 
         return services;
     }

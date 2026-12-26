@@ -5,7 +5,10 @@ using Asdm.Domain.Contact;
 using Asdm.Domain.Evenements;
 using Asdm.Domain.Partenaires;
 using Asdm.Domain.Projets;
+using Asdm.Infrastructure.Identite;
 
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Asdm.Infrastructure.Persistance;
@@ -15,7 +18,12 @@ namespace Asdm.Infrastructure.Persistance;
 /// C'est aussi l'unité de travail : EF Core suit toutes les entités chargées,
 /// et <see cref="EnregistrerAsync"/> écrit tous les changements dans une seule transaction.
 /// </summary>
-public sealed class AsdmDbContext(DbContextOptions<AsdmDbContext> options) : DbContext(options), IUniteDeTravail
+/// <remarks>
+/// Elle hérite d'<see cref="IdentityDbContext{TUser, TRole, TKey}"/> : les tables des comptes du bureau
+/// (AspNetUsers, AspNetRoles…) vivent dans la même base que le contenu du site.
+/// </remarks>
+public sealed class AsdmDbContext(DbContextOptions<AsdmDbContext> options)
+    : IdentityDbContext<Utilisateur, IdentityRole<Guid>, Guid>(options), IUniteDeTravail
 {
     public DbSet<Projet> Projets => Set<Projet>();
 
@@ -37,10 +45,12 @@ public sealed class AsdmDbContext(DbContextOptions<AsdmDbContext> options) : DbC
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    protected override void OnModelCreating(ModelBuilder builder)
     {
+        base.OnModelCreating(builder); // les tables d'Identity
+
         // Toutes les classes IEntityTypeConfiguration de ce projet (dossier Configurations).
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(AsdmDbContext).Assembly);
+        builder.ApplyConfigurationsFromAssembly(typeof(AsdmDbContext).Assembly);
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

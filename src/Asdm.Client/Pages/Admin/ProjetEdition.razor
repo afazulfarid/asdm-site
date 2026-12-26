@@ -1,0 +1,270 @@
+@page "/admin/projets/nouveau"
+@page "/admin/projets/{Id:guid}"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+@inject NavigationManager Navigation
+
+<PageTitle>@(Id is null ? "Nouveau projet" : saisie.Titre) – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <a class="retour" href="admin/projets">← Tous les projets</a>
+
+        @if (Id is null)
+        {
+            <h1>Nouveau projet</h1>
+            <p>Le projet est créé en <b>brouillon</b> : personne ne le voit tant que vous ne l'avez pas mis en ligne.</p>
+            @Formulaire("Créer le brouillon")
+            <MessageAction Reponse="reponse" />
+        }
+        else
+        {
+            <Chargement Charger="ChargerAsync" Cle="(Id, version)" Quoi="Le projet" Context="projet">
+                <div class="barre-titre">
+                    <h1>@projet.Titre</h1>
+                    <BadgeStatut Statut="projet.Statut" />
+                </div>
+
+                <MessageAction Reponse="reponse" Succes="@succes" />
+
+                @* ---------- Publication ---------- *@
+                <div class="barre-actions">
+                    @switch (projet.Statut)
+                    {
+                        case StatutPublication.Brouillon:
+                            <button type="button" class="btn jaune" disabled="@(occupe || projet.Photos.Count == 0)"
+                                    @onclick="@(() => AgirAsync(Api.PublierProjetAsync(projet.Id), "Le projet est en ligne."))">Mettre en ligne</button>
+                            <BoutonConfirme Texte="Supprimer le brouillon" Question="Supprimer définitivement ce brouillon et ses photos ?"
+                                            Confirme="SupprimerAsync" />
+                            @if (projet.Photos.Count == 0)
+                            {
+                                <span class="small">Ajoutez au moins une photo pour pouvoir le mettre en ligne.</span>
+                            }
+                            break;
+
+                        case StatutPublication.Publie:
+                            <a class="btn" href="projets/@projet.Slug" target="_blank">Voir sur le site</a>
+                            <BoutonConfirme Texte="Retirer du site" Question="Retirer ce projet du site ? Vous pourrez le remettre en ligne."
+                                            Confirme="@(() => AgirAsync(Api.ArchiverProjetAsync(projet.Id), "Le projet est retiré du site (archivé)."))" />
+                            break;
+
+                        default:
+                            <button type="button" class="btn jaune" disabled="@occupe"
+                                    @onclick="@(() => AgirAsync(Api.PublierProjetAsync(projet.Id), "Le projet est de nouveau en ligne."))">Remettre en ligne</button>
+                            break;
+                    }
+                    <button type="button" class="btn" @onclick="() => apercu = !apercu" aria-expanded="@(apercu ? "true" : "false")">
+                        @(apercu ? "Fermer l'aperçu" : "Aperçu")
+                    </button>
+                </div>
+
+                @if (apercu)
+                {
+                    @* L'aperçu montre les textes EN COURS de saisie, tels que les visiteurs les verront. *@
+                    <div class="apercu" aria-label="Aperçu de la page publique">
+                        <p class="small" style="margin-top:0">Aperçu de la page publique (textes en cours de saisie)</p>
+                        <h2>@saisie.Titre</h2>
+                        <p class="lead">@saisie.Resume</p>
+                        <p><span class="tag">@Libelles.Domaine(saisie.Domaine)</span></p>
+                        <div class="galerie">
+                            @foreach (PhotoAdminApi photo in projet.Photos)
+                            {
+                                <img src="@photo.Url" alt="@photo.TexteAlternatif" width="800" height="600" />
+                            }
+                        </div>
+                        <Paragraphes Texte="@saisie.Description" />
+                    </div>
+                }
+
+                @* ---------- Textes ---------- *@
+                <h2 class="sous-titre">Textes</h2>
+                @Formulaire("Enregistrer les textes")
+
+                @* ---------- Photos ---------- *@
+                <h2 class="sous-titre">Photos (@projet.Photos.Count)</h2>
+                <p class="small">La première photo est la photo principale, affichée sur la carte du projet.</p>
+
+                <ol class="photos-admin">
+                    @for (int i = 0; i < projet.Photos.Count; i++)
+                    {
+                        int position = i;
+                        PhotoAdminApi photo = projet.Photos[i];
+                        <li>
+                            <img src="@photo.Url" alt="" width="160" height="120" />
+                            <div>
+                                <p style="margin:0">@photo.TexteAlternatif</p>
+                                @if (position == 0)
+                                {
+                                    <span class="tag">Photo principale</span>
+                                }
+                                <div class="btns" style="margin-top:8px">
+                                    <button type="button" class="btn petit" disabled="@(occupe || position == 0)"
+                                            @onclick="@(() => AgirAsync(Api.DeplacerPhotoAsync(projet.Id, photo.Id, position - 1), "La photo a été déplacée."))">↑ Monter</button>
+                                    <button type="button" class="btn petit" disabled="@(occupe || position == projet.Photos.Count - 1)"
+                                            @onclick="@(() => AgirAsync(Api.DeplacerPhotoAsync(projet.Id, photo.Id, position + 1), "La photo a été déplacée."))">↓ Descendre</button>
+                                    <BoutonConfirme Texte="Retirer" Question="Retirer cette photo ?" Classe="petit"
+                                                    Confirme="@(() => AgirAsync(Api.RetirerPhotoAsync(projet.Id, photo.Id), "La photo a été retirée."))" />
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ol>
+
+                <form class="m ajout-photo" @onsubmit="EnvoyerPhotoAsync" @onsubmit:preventDefault>
+                    <b>Ajouter une photo</b>
+                    <label>
+                        Fichier (JPEG, PNG ou WebP, 5 Mo maximum)
+                        <InputFile OnChange="ChoisirPhoto" accept="image/jpeg,image/png,image/webp" />
+                    </label>
+                    <label>
+                        Que montre la photo ? (lu aux personnes aveugles, obligatoire)
+                        <input @bind="texteAlternatif" maxlength="200" placeholder="Ex. : les élèves devant la nouvelle bibliothèque" required />
+                    </label>
+                    <div><button type="submit" class="btn p" disabled="@(occupe || fichier is null)">@(occupe ? "Envoi…" : "Envoyer la photo")</button></div>
+                </form>
+            </Chargement>
+        }
+    </div>
+</section>
+
+@code {
+    private const long TailleMaxPhoto = 5 * 1024 * 1024;
+
+    [Parameter] public Guid? Id { get; set; }
+
+    private readonly ProjetSaisi saisie = new();
+    private ProjetAdminApi? charge;
+    private Guid? saisieDe;
+    private int version;
+    private bool apercu;
+    private bool occupe;
+    private Reponse? reponse;
+    private string succes = "";
+    private IBrowserFile? fichier;
+    private string texteAlternatif = "";
+
+    private async Task<ProjetAdminApi> ChargerAsync()
+    {
+        charge = await Api.LireProjetAsync(Id!.Value);
+        if (saisieDe != charge.Id)
+        {
+            Recopier(charge); // une seule fois : recharger après une action ne doit pas effacer une saisie en cours
+            saisieDe = charge.Id;
+        }
+
+        return charge;
+    }
+
+    private void Recopier(ProjetAdminApi projet)
+    {
+        saisie.Titre = projet.Titre;
+        saisie.Resume = projet.Resume;
+        saisie.Description = projet.Description;
+        saisie.Domaine = projet.Domaine;
+    }
+
+    private RenderFragment Formulaire(string texteBouton) =>
+        @<form @onsubmit="EnregistrerAsync" @onsubmit:preventDefault>
+            <div class="row">
+                <label>
+                    Titre
+                    <input @bind="saisie.Titre" maxlength="120" required />
+                </label>
+                <label>
+                    Domaine
+                    <select @bind="saisie.Domaine">
+                        @foreach (DomaineProjet domaine in Enum.GetValues<DomaineProjet>())
+                        {
+                            <option value="@domaine">@Libelles.Domaine(domaine)</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <label>
+                Résumé (une ou deux phrases, affichées sur la carte du projet)
+                <textarea @bind="saisie.Resume" maxlength="300" rows="2" style="min-height:0" required></textarea>
+            </label>
+            <label>
+                Description (laissez une ligne vide entre deux paragraphes)
+                <textarea @bind="saisie.Description" rows="10" required></textarea>
+            </label>
+            <div class="btns" style="margin-top:0">
+                <button type="submit" class="btn p" disabled="@occupe">@texteBouton</button>
+                @if (charge is not null)
+                {
+                    <button type="button" class="btn" @onclick="() => Recopier(charge)">Annuler les modifications</button>
+                }
+            </div>
+        </form>;
+
+    private async Task EnregistrerAsync()
+    {
+        if (Id is null)
+        {
+            occupe = true;
+            reponse = await Api.CreerProjetAsync(saisie);
+            occupe = false;
+            if (reponse is { Reussie: true, Id: { } nouveau })
+            {
+                Navigation.NavigateTo($"admin/projets/{nouveau}", replace: true);
+            }
+
+            return;
+        }
+
+        await AgirAsync(Api.ModifierProjetAsync(Id.Value, saisie), "Les textes sont enregistrés.");
+    }
+
+    private async Task AgirAsync(Task<Reponse> action, string messageSucces)
+    {
+        occupe = true;
+        reponse = await action;
+        succes = messageSucces;
+        occupe = false;
+        if (reponse.Reussie)
+        {
+            version++; // recharge le projet
+        }
+    }
+
+    private async Task SupprimerAsync()
+    {
+        reponse = await Api.SupprimerProjetAsync(Id!.Value);
+        if (reponse.Reussie)
+        {
+            Navigation.NavigateTo("admin/projets");
+        }
+    }
+
+    private void ChoisirPhoto(InputFileChangeEventArgs e)
+    {
+        fichier = e.File;
+        reponse = fichier.Size > TailleMaxPhoto
+            ? new Reponse(false, "Cette photo dépasse 5 Mo. Réduisez-la avant de l'envoyer.")
+            : null;
+        if (reponse is not null)
+        {
+            fichier = null;
+        }
+    }
+
+    private async Task EnvoyerPhotoAsync()
+    {
+        if (fichier is null)
+        {
+            return;
+        }
+
+        occupe = true;
+        await using Stream flux = fichier.OpenReadStream(TailleMaxPhoto);
+        Reponse resultat = await Api.AjouterPhotoAsync(Id!.Value, flux, fichier.ContentType, fichier.Name, texteAlternatif);
+        occupe = false;
+        await AgirAsync(Task.FromResult(resultat), "La photo est ajoutée.");
+        if (resultat.Reussie)
+        {
+            fichier = null;
+            texteAlternatif = "";
+        }
+    }
+}

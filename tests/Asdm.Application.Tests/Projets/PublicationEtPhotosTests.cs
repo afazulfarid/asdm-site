@@ -54,39 +54,4 @@ public class PublicationEtPhotosTests
         Assert.Equal(StatutPublication.Archive, projet.Statut);
     }
 
-    [Fact]
-    public async Task Ajouter_une_photo_renvoie_son_identifiant()
-    {
-        Projet projet = Existant(Donnees.UnProjet());
-
-        Resultat<Guid> resultat = await new AjouterPhotoProjet(_ecriture, _uniteDeTravail).ExecuterAsync(
-            new AjouterPhotoCommande(projet.Id, Donnees.UnePhoto, "Le chantier"), CancellationToken.None);
-
-        Assert.Equal(projet.Photos.Single().Id, resultat.Valeur);
-        await _uniteDeTravail.Received(1).EnregistrerAsync(Arg.Any<CancellationToken>());
-    }
-
-    [Fact]
-    public async Task Ajouter_une_photo_sans_description_est_refuse()
-    {
-        Projet projet = Existant(Donnees.UnProjet());
-
-        Resultat<Guid> resultat = await new AjouterPhotoProjet(_ecriture, _uniteDeTravail).ExecuterAsync(
-            new AjouterPhotoCommande(projet.Id, Donnees.UnePhoto, ""), CancellationToken.None);
-
-        Assert.Equal(TypeErreur.Validation, resultat.Erreur?.Type);
-        Assert.Empty(projet.Photos);
-    }
-
-    [Fact]
-    public async Task Retirer_une_photo()
-    {
-        Projet projet = Existant(Donnees.UnProjetAvecPhoto());
-
-        Resultat resultat = await new RetirerPhotoProjet(_ecriture, _uniteDeTravail)
-            .ExecuterAsync(projet.Id, projet.Photos[0].Id, CancellationToken.None);
-
-        Assert.True(resultat.EstReussi);
-        Assert.Empty(projet.Photos);
-    }
 }

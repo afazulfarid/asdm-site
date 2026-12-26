@@ -1,0 +1,36 @@
+@* Une action importante demande une confirmation, affichée dans la page (pas de fenêtre surgissante). *@
+@if (enConfirmation)
+{
+    <span class="confirmation" role="group" aria-label="@Question">
+        <span>@Question</span>
+        <button type="button" class="btn petit danger" disabled="@occupe" @onclick="ConfirmerAsync">Oui, @Texte.ToLowerInvariant()</button>
+        <button type="button" class="btn petit" @onclick="() => enConfirmation = false">Annuler</button>
+    </span>
+}
+else
+{
+    <button type="button" class="btn @Classe" disabled="@Desactive" @onclick="() => enConfirmation = true">@Texte</button>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Texte { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Question { get; set; } = "";
+
+    [Parameter, EditorRequired] public EventCallback Confirme { get; set; }
+
+    [Parameter] public string Classe { get; set; } = "";
+
+    [Parameter] public bool Desactive { get; set; }
+
+    private bool enConfirmation;
+    private bool occupe;
+
+    private async Task ConfirmerAsync()
+    {
+        occupe = true;
+        await Confirme.InvokeAsync();
+        occupe = false;
+        enConfirmation = false;
+    }
+}

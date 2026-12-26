@@ -11,4 +11,6 @@ public interface IProjetWriter
     Task<Projet?> TrouverAsync(Guid id, CancellationToken annulation);
 
     void Ajouter(Projet projet);
+
+    void Supprimer(Projet projet);
 }

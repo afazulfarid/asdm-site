@@ -1,0 +1,45 @@
+@inject NavigationManager Navigation
+
+@* Affiché à la place d'une page admin quand l'accès est refusé : on oriente vers la bonne étape. *@
+@if (interdit)
+{
+    <section class="band">
+        <div class="wrap vide" role="alert">
+            <p style="margin-top:0"><b>Ce compte n'a pas accès à l'espace admin.</b></p>
+            <button type="button" class="btn" @onclick="SeDeconnecterAsync">Se déconnecter</button>
+        </div>
+    </section>
+}
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> Etat { get; set; } = default!;
+
+    [Inject] private ApiAdmin Api { get; set; } = default!;
+
+    private bool interdit;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var utilisateur = (await Etat).User;
+        if (utilisateur.Identity?.IsAuthenticated != true)
+        {
+            string retour = Navigation.ToBaseRelativePath(Navigation.Uri);
+            Navigation.NavigateTo($"admin/connexion?retour={Uri.EscapeDataString(retour)}", replace: true);
+        }
+        else if (!utilisateur.HasClaim(EtatConnexion.ClaimSession, EtatConnexion.SessionVerifiee))
+        {
+            // Connecté avec le mot de passe seul : il faut d'abord configurer la double authentification.
+            Navigation.NavigateTo("admin/double-authentification", replace: true);
+        }
+        else
+        {
+            interdit = true; // connecté et vérifié, mais sans le rôle « Bureau »
+        }
+    }
+
+    private async Task SeDeconnecterAsync()
+    {
+        await Api.SeDeconnecterAsync();
+        Navigation.NavigateTo("admin/connexion");
+    }
+}

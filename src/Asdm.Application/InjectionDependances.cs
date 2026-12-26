@@ -27,14 +27,23 @@ public static class InjectionDependances
         services.AddScoped<ArchiverProjet>();
         services.AddScoped<AjouterPhotoProjet>();
         services.AddScoped<RetirerPhotoProjet>();
+        services.AddScoped<DeplacerPhotoProjet>();
+        services.AddScoped<ConsulterProjetsAdmin>();
+        services.AddScoped<SupprimerProjet>();
 
         services.AddScoped<ConsulterActualites>();
+        services.AddScoped<ConsulterActualitesAdmin>();
+        services.AddScoped<CreerActualite>();
+        services.AddScoped<ModifierActualite>();
+        services.AddScoped<PublierActualite>();
 
         services.AddScoped<ConsulterCampagnes>();
         services.AddScoped<CreerCampagne>();
         services.AddScoped<MettreCampagneEnAvant>();
         services.AddScoped<CloturerCampagne>();
         services.AddScoped<MettreAJourCompteurCampagne>();
+        services.AddScoped<ConsulterCampagnesAdmin>();
+        services.AddScoped<ModifierCampagne>();
 
         services.AddScoped<EnvoyerMessageContact>();
         services.AddScoped<ConsulterMessages>();

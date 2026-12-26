@@ -1,0 +1,40 @@
+@page "/admin/actualites"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+
+<PageTitle>Actualités – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <div class="barre-titre">
+            <h1>Actualités</h1>
+            <a class="btn p" href="admin/actualites/nouvelle">+ Nouvelle actualité</a>
+        </div>
+
+        <Chargement Charger="Api.ListerActualitesAsync" Quoi="Les actualités" Context="actualites">
+            @if (actualites.Count == 0)
+            {
+                <p class="vide">Aucune actualité pour l'instant. Commencez par « Nouvelle actualité ».</p>
+            }
+            else
+            {
+                <table class="tableau">
+                    <thead>
+                        <tr><th scope="col">Titre</th><th scope="col">Publiée le</th><th scope="col">Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (ActualiteAdminResumeApi actualite in actualites)
+                        {
+                            <tr>
+                                <td><a href="admin/actualites/@actualite.Id">@actualite.Titre</a></td>
+                                <td>@(actualite.PublieLe is { } date ? Format.DateCourte(date) : "–")</td>
+                                <td><BadgeStatut Statut="actualite.Statut" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </Chargement>
+    </div>
+</section>

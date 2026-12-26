@@ -14,10 +14,10 @@ internal static class BaseLocale
     /// <remarks>En production, les migrations seront appliquées par le déploiement (module 11), jamais au démarrage.</remarks>
     public static async Task PreparerAsync(WebApplication app)
     {
+        await MigrerAsync(app);
+
         await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
         AsdmDbContext db = scope.ServiceProvider.GetRequiredService<AsdmDbContext>();
-
-        await db.Database.MigrateAsync();
 
         if (app.Configuration.GetValue<bool>("Demonstration:Remplir"))
         {
@@ -29,5 +29,12 @@ internal static class BaseLocale
             TimeProvider horloge = scope.ServiceProvider.GetRequiredService<TimeProvider>();
             await DonneesDemonstration.RemplirAsync(db, horloge.GetUtcNow(), urlSite, CancellationToken.None);
         }
+    }
+
+    /// <summary>Applique les migrations manquantes à la base locale.</summary>
+    public static async Task MigrerAsync(WebApplication app)
+    {
+        await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<AsdmDbContext>().Database.MigrateAsync();
     }
 }

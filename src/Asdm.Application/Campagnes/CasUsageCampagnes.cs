@@ -127,3 +127,30 @@ public sealed class MettreAJourCompteurCampagne(ICampagneWriter ecriture, IUnite
         return miseAJour;
     }
 }
+/// <summary>Cas d'usage admin : la liste complète des campagnes.</summary>
+public sealed class ConsulterCampagnesAdmin(ICampagneAdminReader lecture)
+{
+    public Task<IReadOnlyList<CampagneAdmin>> ListerAsync(CancellationToken annulation) =>
+        lecture.ListerToutesAsync(annulation);
+}
+
+/// <summary>Cas d'usage admin : corriger une campagne (nom, description, lien HelloAsso, objectif).</summary>
+public sealed class ModifierCampagne(ICampagneWriter ecriture, IUniteDeTravail uniteDeTravail)
+{
+    public async Task<Resultat> ExecuterAsync(Guid id, CreerCampagneCommande commande, CancellationToken annulation)
+    {
+        if (await ecriture.TrouverAsync(id, annulation) is not { } campagne)
+        {
+            return Resultat.Echec(Erreurs.CampagneIntrouvable);
+        }
+
+        Resultat modification = Resultat.Capturer(() => campagne.Modifier(
+            commande.Type, commande.Nom, commande.Description, commande.Lien, commande.ObjectifEnEuros));
+        if (modification.EstReussi)
+        {
+            await uniteDeTravail.EnregistrerAsync(annulation);
+        }
+
+        return modification;
+    }
+}

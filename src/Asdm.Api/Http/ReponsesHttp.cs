@@ -14,6 +14,9 @@ internal static class ReponsesHttp
     public static Results<Ok<T>, ProblemHttpResult> VersHttp<T>(Resultat<T> resultat) =>
         resultat.EstReussi ? TypedResults.Ok(resultat.Valeur!) : Probleme(resultat.Erreur!);
 
+    public static Results<NoContent, ProblemHttpResult> VersHttp(Resultat resultat) =>
+        resultat.EstReussi ? TypedResults.NoContent() : Probleme(resultat.Erreur!);
+
     public static ProblemHttpResult Probleme(Erreur erreur)
     {
         (int statut, string titre) = erreur.Type switch
