@@ -1,7 +1,9 @@
 using Asdm.Application.Abstractions;
+using Asdm.Application.Actualites;
 using Asdm.Application.Campagnes;
 using Asdm.Application.Contact;
 using Asdm.Application.Projets;
+using Asdm.Infrastructure.Courriel;
 using Asdm.Infrastructure.Persistance;
 using Asdm.Infrastructure.Persistance.Depots;
 
@@ -12,7 +14,7 @@ namespace Asdm.Infrastructure;
 
 /// <summary>
 /// Branche les implémentations sur les interfaces de la couche Application.
-/// L'API appellera <c>builder.Services.AddInfrastructure(chaine)</c> dans Program.cs (module 6) :
+/// L'API appelle <c>builder.Services.AddInfrastructure(chaine)</c> dans Program.cs :
 /// c'est le SEUL endroit où l'API « voit » l'Infrastructure.
 /// </summary>
 public static class InjectionDependances
@@ -21,11 +23,17 @@ public static class InjectionDependances
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(chaineConnexion);
 
-        services.AddDbContext<AsdmDbContext>(options => options.UseSqlServer(
-            chaineConnexion,
-            // La base gratuite d'Azure se met en pause : la première connexion peut échouer le temps
-            // qu'elle se réveille. EF Core réessaie alors automatiquement quelques fois.
-            sql => sql.EnableRetryOnFailure()));
+        // Cache en mémoire du serveur. Une seule instance de l'API (offre gratuite) : pas besoin de Redis.
+        services.AddHybridCache();
+        services.AddScoped<InvalidationCache>();
+
+        services.AddDbContext<AsdmDbContext>((sp, options) => options
+            .UseSqlServer(
+                chaineConnexion,
+                // La base gratuite d'Azure se met en pause : la première connexion peut échouer le temps
+                // qu'elle se réveille. EF Core réessaie alors automatiquement quelques fois.
+                sql => sql.EnableRetryOnFailure())
+            .AddInterceptors(sp.GetRequiredService<InvalidationCache>()));
 
         services.AddScoped<IUniteDeTravail>(sp => sp.GetRequiredService<AsdmDbContext>());
 
@@ -34,6 +42,8 @@ public static class InjectionDependances
         services.AddScoped<IProjetReader>(sp => sp.GetRequiredService<ProjetDepot>());
         services.AddScoped<IProjetWriter>(sp => sp.GetRequiredService<ProjetDepot>());
 
+        services.AddScoped<IActualiteReader, ActualiteDepot>();
+
         services.AddScoped<CampagneDepot>();
         services.AddScoped<ICampagneReader>(sp => sp.GetRequiredService<CampagneDepot>());
         services.AddScoped<ICampagneWriter>(sp => sp.GetRequiredService<CampagneDepot>());
@@ -41,6 +51,8 @@ public static class InjectionDependances
         services.AddScoped<MessageContactDepot>();
         services.AddScoped<IMessageContactReader>(sp => sp.GetRequiredService<MessageContactDepot>());
         services.AddScoped<IMessageContactWriter>(sp => sp.GetRequiredService<MessageContactDepot>());
+
+        services.AddScoped<IEmailSender, EmailNonEnvoye>(); // remplacé par Brevo au module 8
 
         return services;
     }

@@ -1,0 +1,14 @@
+<article class="carte">
+    <div class="corps">
+        @if (Actualite.PublieLe is { } date)
+        {
+            <time class="date" datetime="@date.ToString("yyyy-MM-dd")">@Format.DateCourte(date)</time>
+        }
+        <h3><a href="actualites/@Actualite.Slug">@Actualite.Titre</a></h3>
+        <p>@Actualite.Extrait</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ActualiteResumeApi Actualite { get; set; } = default!;
+}

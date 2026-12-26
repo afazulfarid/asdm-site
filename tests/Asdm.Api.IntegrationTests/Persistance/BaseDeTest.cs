@@ -11,21 +11,19 @@ namespace Asdm.Api.IntegrationTests.Persistance;
 /// Elle est construite avec les MIGRATIONS (pas EnsureCreated) : les tests vérifient donc aussi qu'elles fonctionnent.
 /// </summary>
 /// <remarks>
-/// Par défaut, LocalDB sur le poste de développement, avec un nom de base unique.
-/// La variable d'environnement <c>ASDM_TESTS_SQL</c> permet de viser un autre serveur.
+/// Le nom de la base est unique (voir <see cref="ChaineDeTest"/>).
 /// Au module 10, Testcontainers lancera SQL Server dans Docker, pour la CI.
 /// </remarks>
 public sealed class BaseDeTest : IAsyncLifetime
 {
     private ServiceProvider? _services;
 
-    public string ChaineConnexion { get; } =
-        Environment.GetEnvironmentVariable("ASDM_TESTS_SQL")
-        ?? $@"Server=(localdb)\MSSQLLocalDB;Database=Asdm_Tests_{Guid.NewGuid():N};Trusted_Connection=True;TrustServerCertificate=True";
+    public string ChaineConnexion { get; } = ChaineDeTest.Nouvelle();
 
     public async Task InitializeAsync()
     {
         ServiceCollection services = new();
+        services.AddLogging();
         services.AddInfrastructure(ChaineConnexion);
         _services = services.BuildServiceProvider();
 

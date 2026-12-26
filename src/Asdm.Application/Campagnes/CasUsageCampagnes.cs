@@ -3,13 +3,26 @@ using Asdm.Application.Commun;
 using Asdm.Domain.Campagnes;
 using Asdm.Domain.Valeurs;
 
+using Microsoft.Extensions.Caching.Hybrid;
+
 namespace Asdm.Application.Campagnes;
 
 /// <summary>Cas d'usage public : les campagnes à afficher (accueil, page Soutenir).</summary>
-public sealed class ConsulterCampagnes(ICampagneReader lecture)
+/// <remarks>
+/// Mises en cache (<see cref="CachePublic"/>) : l'accueil est la page la plus visitée.
+/// Une mise à jour du compteur HelloAsso (module 9) efface l'entrée, comme toute modification.
+/// </remarks>
+public sealed class ConsulterCampagnes(ICampagneReader lecture, HybridCache cache)
 {
-    public Task<IReadOnlyList<CampagneDto>> ListerActivesAsync(CancellationToken annulation) =>
-        lecture.ListerActivesAsync(annulation);
+    private static readonly string[] Tags = [CachePublic.TagCampagnes];
+
+    public async Task<IReadOnlyList<CampagneDto>> ListerActivesAsync(CancellationToken annulation) =>
+        await cache.GetOrCreateAsync(
+            "campagnes:actives",
+            async a => await lecture.ListerActivesAsync(a),
+            CachePublic.Options,
+            Tags,
+            annulation);
 }
 
 public sealed record CreerCampagneCommande(

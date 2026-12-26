@@ -14,16 +14,7 @@
             Tous les paiements se font sur HelloAsso, la plateforme de paiement des associations françaises :
             sécurisé, sans frais pour l'association. Le site ne voit jamais vos coordonnées bancaires.
         </p>
-        <div class="grid">
-            @foreach (var campagne in ContenuStatique.Campagnes.OrderByDescending(c => c.MiseEnAvant))
-            {
-                <CampagneCarte Campagne="campagne" />
-            }
-        </div>
-        <p class="small" style="margin-top:16px">
-            Montants et participants donnés à titre d'exemple : sur le site en ligne, ils viendront en direct
-            de HelloAsso et se mettront à jour à chaque paiement.
-        </p>
+        <ListeCampagnes />
     </div>
 </section>
 

@@ -1,7 +1,7 @@
 namespace Asdm.Client.Models;
 
-// Modèles d'affichage du module 2.
-// Au module 7, ils seront remplacés par les DTO renvoyés par l'API.
+// Modèles d'affichage. Les données venues de l'API arrivent dans les contrats du dossier Api,
+// puis sont converties en ces modèles quand l'affichage a besoin de libellés (campagnes).
 
 /// <summary>Une mission de l'association, telle que définie dans les statuts.</summary>
 public sealed record Mission(IconeMission Icone, string Titre, string Description);
@@ -12,6 +12,9 @@ public enum IconeMission { Projet, Cooperation, Membres, Accompagnement, Coeur, 
 public sealed record EtapeProjet(string Titre, string Description);
 
 public enum TypeCampagne { Don, EvenementCulturel, CagnotteProjet }
+
+/// <summary>Les domaines d'action des projets (mêmes noms que dans l'API).</summary>
+public enum DomaineProjet { Education, Sante, EauEtAssainissement, CultureEtJeunesse, AideAuxPlusDemunis }
 
 /// <summary>Une campagne HelloAsso affichée sur le site (don, événement, cagnotte).</summary>
 public sealed record Campagne(

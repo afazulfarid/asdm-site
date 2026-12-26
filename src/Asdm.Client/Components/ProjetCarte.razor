@@ -1,0 +1,15 @@
+<article class="carte">
+    @if (Projet.PhotoPrincipale is { } photo)
+    {
+        <img src="@photo.Url" alt="@photo.TexteAlternatif" loading="lazy" width="400" height="300" />
+    }
+    <div class="corps">
+        <span class="tag">@Libelles.Domaine(Projet.Domaine)</span>
+        <h3><a href="projets/@Projet.Slug">@Projet.Titre</a></h3>
+        <p>@Projet.Resume</p>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public ProjetResumeApi Projet { get; set; } = default!;
+}

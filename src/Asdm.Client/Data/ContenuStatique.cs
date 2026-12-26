@@ -5,8 +5,8 @@ namespace Asdm.Client.Data;
 /// <summary>
 /// Contenus du module 2, écrits en dur.
 /// Les missions et la démarche restent fixes (elles viennent des statuts).
-/// Les campagnes et événements sont des EXEMPLES : à partir des modules 7 et 11,
-/// ils viendront de l'API, de la base de données et de HelloAsso.
+/// Les campagnes, projets et actualités viennent de l'API (module 6) ;
+/// les événements suivront avec l'espace admin.
 /// </summary>
 public static class ContenuStatique
 {
@@ -34,20 +34,9 @@ public static class ContenuStatique
         new("Rendre compte", "Les adhérents et donateurs sont informés de l'avancée et du résultat."),
     ];
 
-    public static IReadOnlyList<string> Domaines { get; } =
-        ["Éducation", "Santé", "Eau et assainissement", "Culture et jeunesse", "Aide aux plus démunis"];
+    // Tirés de la liste des domaines (une seule source : un domaine ajouté apparaît partout).
+    public static IReadOnlyList<string> Domaines { get; } = [.. Enum.GetValues<DomaineProjet>().Select(Libelles.Domaine)];
 
-    // EXEMPLES issus de la maquette : montants fictifs.
-    public static IReadOnlyList<Campagne> Campagnes { get; } =
-    [
-        new(TypeCampagne.Don, "Fonds de solidarité pour Fomboni",
-            "Chaque don finance les projets de développement et l'aide aux plus démunis.",
-            MontantCollecte: 1840, Objectif: 5000, Participants: 37, Url: Association.UrlHelloAsso, MiseEnAvant: true),
-        new(TypeCampagne.EvenementCulturel, "Soirée culturelle comorienne",
-            "Événement ouvert à tous, billetterie gérée par HelloAsso.",
-            MontantCollecte: 450, Objectif: null, Participants: 45, Url: Association.UrlHelloAsso),
-    ];
-
-    // Aucun événement réel pour l'instant : le bureau les ajoutera depuis l'espace admin (module 9).
+    // Aucun événement réel pour l'instant : le bureau les ajoutera depuis l'espace admin (module 7).
     public static IReadOnlyList<Evenement> Evenements { get; } = [];
 }

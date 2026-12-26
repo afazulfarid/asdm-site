@@ -8,6 +8,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <!-- Cache mémoire (implémentation de HybridCache, voir CachePublic). -->
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" />
   </ItemGroup>
 
   <ItemGroup>

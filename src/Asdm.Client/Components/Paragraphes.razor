@@ -1,0 +1,14 @@
+@* Un texte saisi par le bureau, découpé en paragraphes à chaque ligne vide.
+   Blazor échappe le texte : une balise <script> saisie s'affiche telle quelle, elle ne s'exécute jamais. *@
+<div class="texte">
+    @foreach (string paragraphe in Texte.Split(Separateurs, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    {
+        <p>@paragraphe</p>
+    }
+</div>
+
+@code {
+    private static readonly string[] Separateurs = ["\r\n\r\n", "\n\n"];
+
+    [Parameter, EditorRequired] public string Texte { get; set; } = "";
+}

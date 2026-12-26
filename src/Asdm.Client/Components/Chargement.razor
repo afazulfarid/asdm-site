@@ -1,0 +1,68 @@
+@typeparam T
+@using System.Text.Json
+
+@* Affiche des données venues de l'API, en gérant les trois états : en cours, erreur, prêtes. *@
+@switch (_etat)
+{
+    case Etat.EnCours:
+        <p class="attente" role="status">Chargement…</p>
+        break;
+
+    case Etat.Erreur:
+        <div class="vide" role="alert">
+            <p style="margin-top:0"><b>@Quoi n'ont pas pu être chargés.</b>
+                Vérifiez votre connexion internet, puis réessayez.</p>
+            <button type="button" class="btn" @onclick="ChargerAsync">Réessayer</button>
+        </div>
+        break;
+
+    default:
+        @ChildContent(_valeur!)
+        break;
+}
+
+@code {
+    private enum Etat { EnCours, Erreur, Pret }
+
+    /// <summary>L'appel à l'API.</summary>
+    [Parameter, EditorRequired] public Func<Task<T>> Charger { get; set; } = default!;
+
+    /// <summary>Ce qu'on affiche une fois les données arrivées.</summary>
+    [Parameter, EditorRequired] public RenderFragment<T> ChildContent { get; set; } = default!;
+
+    /// <summary>Pour le message d'erreur : « Les projets », « Les campagnes »…</summary>
+    [Parameter] public string Quoi { get; set; } = "Les contenus";
+
+    /// <summary>Quand cette valeur change (numéro de page, adresse du projet…), on recharge.</summary>
+    [Parameter] public object? Cle { get; set; }
+
+    private Etat _etat = Etat.EnCours;
+    private T? _valeur;
+    private object? _cleChargee;
+    private bool _dejaCharge;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_dejaCharge || !Equals(Cle, _cleChargee))
+        {
+            _dejaCharge = true;
+            _cleChargee = Cle;
+            await ChargerAsync();
+        }
+    }
+
+    private async Task ChargerAsync()
+    {
+        _etat = Etat.EnCours;
+        try
+        {
+            _valeur = await Charger();
+            _etat = Etat.Pret;
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or NotSupportedException or TaskCanceledException)
+        {
+            // API injoignable, réponse en erreur ou JSON inattendu : on le dit au visiteur au lieu de planter la page.
+            _etat = Etat.Erreur;
+        }
+    }
+}

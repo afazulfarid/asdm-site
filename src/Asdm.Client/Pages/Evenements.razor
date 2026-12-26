@@ -1,4 +1,5 @@
 @page "/evenements"
+@inject ApiAsdm Api
 
 <Seo Titre="Événements et actualités"
      Description="Les événements culturels ouverts à tous et les dernières nouvelles de l'ASDM et de ses projets à Fomboni." />
@@ -33,9 +34,30 @@
 <section class="band join" aria-labelledby="titre-actualites">
     <div class="wrap">
         <h2 id="titre-actualites">Actualités</h2>
-        @* Au module 7, les actualités datées viendront de l'API ; le bureau les publiera depuis l'espace admin. *@
-        <div class="vide" style="margin-top:20px">
-            <p style="margin:0">Les nouvelles de l'association et de ses projets seront publiées ici.</p>
-        </div>
+        <Chargement Charger="() => Api.ListerActualitesAsync(Numero)" Cle="Numero" Quoi="Les actualités" Context="page">
+            @if (page.Total == 0)
+            {
+                <div class="vide" style="margin-top:20px">
+                    <p style="margin:0">Les nouvelles de l'association et de ses projets seront publiées ici.</p>
+                </div>
+            }
+            else
+            {
+                <div class="grid">
+                    @foreach (ActualiteResumeApi actualite in page.Elements)
+                    {
+                        <ActualiteCarte Actualite="actualite" />
+                    }
+                </div>
+                <Pagination Page="page.Numero" NombreDePages="page.NombreDePages" Adresse="evenements" />
+            }
+        </Chargement>
     </div>
 </section>
+
+@code {
+    /// <summary>Le numéro de page des actualités, lu dans l'adresse : /evenements?page=2.</summary>
+    [SupplyParameterFromQuery(Name = "page")] public int? PageDemandee { get; set; }
+
+    private int Numero => Math.Max(1, PageDemandee ?? 1);
+}

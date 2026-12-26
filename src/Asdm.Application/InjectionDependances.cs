@@ -1,3 +1,4 @@
+using Asdm.Application.Actualites;
 using Asdm.Application.Campagnes;
 using Asdm.Application.Contact;
 using Asdm.Application.Projets;
@@ -9,7 +10,7 @@ namespace Asdm.Application;
 
 /// <summary>
 /// Enregistre les cas d'usage dans l'injection de dépendances.
-/// L'API appellera <c>builder.Services.AddApplication()</c> dans Program.cs (module 6).
+/// L'API appellera <c>builder.Services.AddApplication()</c> dans Program.cs.
 /// </summary>
 public static class InjectionDependances
 {
@@ -26,6 +27,8 @@ public static class InjectionDependances
         services.AddScoped<ArchiverProjet>();
         services.AddScoped<AjouterPhotoProjet>();
         services.AddScoped<RetirerPhotoProjet>();
+
+        services.AddScoped<ConsulterActualites>();
 
         services.AddScoped<ConsulterCampagnes>();
         services.AddScoped<CreerCampagne>();

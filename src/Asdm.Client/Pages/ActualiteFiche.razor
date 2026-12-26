@@ -1,0 +1,43 @@
+@page "/actualites/{Slug}"
+@inject ApiAsdm Api
+
+<Chargement Charger="() => Api.LireActualiteAsync(Slug)" Cle="Slug" Quoi="L'actualité et ses informations" Context="actualite">
+    @if (actualite is null)
+    {
+        <Seo Titre="Actualité introuvable" Description="Cette actualité n'existe pas ou n'est plus publiée." />
+        <EnTetePage Titre="Actualité introuvable">Cette actualité n'existe pas ou n'est plus publiée.</EnTetePage>
+        <section class="band">
+            <div class="wrap btns" style="margin-top:0">
+                <a class="btn p" href="evenements">Voir toutes les actualités</a>
+            </div>
+        </section>
+    }
+    else
+    {
+        <Seo Titre="@actualite.Titre" Description="@Extrait(actualite.Contenu)" />
+        <EnTetePage Titre="@actualite.Titre">
+            @if (actualite.PublieLe is { } date)
+            {
+                <time datetime="@date.ToString("yyyy-MM-dd")">Publiée le @Format.DateCourte(date)</time>
+            }
+        </EnTetePage>
+
+        <section class="band">
+            <div class="wrap">
+                <a class="retour" href="evenements">← Toutes les actualités</a>
+                <Paragraphes Texte="@actualite.Contenu" />
+            </div>
+        </section>
+    }
+</Chargement>
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+
+    /// <summary>Description pour Google : le début du texte (environ 160 caractères).</summary>
+    private static string Extrait(string texte)
+    {
+        string uneLigne = string.Join(' ', texte.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return uneLigne.Length <= 160 ? uneLigne : string.Concat(uneLigne.AsSpan(0, 157), "…");
+    }
+}
