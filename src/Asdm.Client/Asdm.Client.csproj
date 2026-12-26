@@ -7,6 +7,10 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" PrivateAssets="all" />
+    <!-- Espace admin : pages réservées au bureau ([Authorize], AuthorizeRouteView). -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.Authorization" Version="10.0.16" />
+    <!-- QR code à scanner pour configurer la double authentification (calculé dans le navigateur). -->
+    <PackageReference Include="QRCoder" Version="1.10.0" />
   </ItemGroup>
 
 </Project>

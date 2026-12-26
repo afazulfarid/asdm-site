@@ -1,0 +1,170 @@
+@page "/admin/campagnes"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+
+<PageTitle>Campagnes HelloAsso – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <div class="barre-titre">
+            <h1>Campagnes HelloAsso</h1>
+            @if (enEdition is null)
+            {
+                <button type="button" class="btn p" @onclick="Nouvelle">+ Ajouter une campagne</button>
+            }
+        </div>
+        <p>
+            Créez d'abord la campagne sur HelloAsso, puis collez son lien ici. Les dons sont faits sur HelloAsso :
+            le site ne voit jamais les moyens de paiement.
+        </p>
+
+        <MessageAction Reponse="reponse" Succes="@succes" />
+
+        @if (enEdition is not null)
+        {
+            <form class="m" @onsubmit="EnregistrerAsync" @onsubmit:preventDefault>
+                <b>@(enEdition == Guid.Empty ? "Nouvelle campagne" : "Modifier la campagne")</b>
+                <div class="row">
+                    <label>
+                        Nom
+                        <input @bind="saisie.Nom" maxlength="120" required />
+                    </label>
+                    <label>
+                        Type
+                        <select @bind="saisie.Type">
+                            <option value="@TypeCampagne.Don">Don</option>
+                            <option value="@TypeCampagne.CagnotteProjet">Cagnotte pour un projet</option>
+                            <option value="@TypeCampagne.EvenementCulturel">Billetterie d'un événement</option>
+                        </select>
+                    </label>
+                </div>
+                <label>
+                    Lien HelloAsso
+                    <input type="url" @bind="saisie.Lien" placeholder="https://www.helloasso.com/associations/…" required />
+                </label>
+                <label>
+                    Description (une ou deux phrases)
+                    <textarea @bind="saisie.Description" rows="3" style="min-height:0" maxlength="400" required></textarea>
+                </label>
+                <label>
+                    Objectif en euros (facultatif)
+                    <input type="number" min="1" step="1" @bind="saisie.ObjectifEnEuros" />
+                </label>
+                <div class="btns" style="margin-top:0">
+                    <button type="submit" class="btn p" disabled="@occupe">Enregistrer</button>
+                    <button type="button" class="btn" @onclick="() => enEdition = null">Annuler</button>
+                </div>
+            </form>
+        }
+
+        <Chargement Charger="Api.ListerCampagnesAsync" Cle="version" Quoi="Les campagnes" Context="campagnes">
+            @if (campagnes.Count == 0)
+            {
+                <p class="vide">Aucune campagne pour l'instant.</p>
+            }
+            else
+            {
+                <div class="grid">
+                    @foreach (CampagneAdminApi campagne in campagnes)
+                    {
+                        <article class="camp @(campagne.EstCloturee ? "cloturee" : null)">
+                            <p style="margin:0">
+                                @if (campagne.EstCloturee)
+                                {
+                                    <span class="statut archive">Clôturée</span>
+                                }
+                                else if (campagne.EstMiseEnAvant)
+                                {
+                                    <span class="statut publie">À la une</span>
+                                }
+                                else
+                                {
+                                    <span class="statut brouillon">Active</span>
+                                }
+                            </p>
+                            <h2 class="sous-titre" style="margin:0">@campagne.Nom</h2>
+                            <p style="margin:0">@campagne.Description</p>
+                            <p class="small" style="margin:0">
+                                @Format.Euros(campagne.MontantCollecte) collectés
+                                @if (campagne.Objectif is { } objectif)
+                                {
+                                    <text> sur @Format.Euros(objectif)</text>
+                                }
+                                · <a href="@campagne.Lien" target="_blank" rel="noopener">Voir sur HelloAsso</a>
+                            </p>
+                            @if (!campagne.EstCloturee)
+                            {
+                                <div class="btns" style="margin-top:4px">
+                                    <button type="button" class="btn petit" @onclick="() => Modifier(campagne)">Modifier</button>
+                                    @if (!campagne.EstMiseEnAvant)
+                                    {
+                                        <button type="button" class="btn petit" disabled="@occupe"
+                                                @onclick="@(() => AgirAsync(Api.MettreCampagneEnAvantAsync(campagne.Id), "La campagne est à la une de l'accueil."))">Mettre à la une</button>
+                                    }
+                                    <BoutonConfirme Texte="Clôturer" Classe="petit"
+                                                    Question="Clôturer cette campagne ? Elle disparaîtra du site."
+                                                    Confirme="@(() => AgirAsync(Api.CloturerCampagneAsync(campagne.Id), "La campagne est clôturée."))" />
+                                </div>
+                            }
+                        </article>
+                    }
+                </div>
+            }
+        </Chargement>
+    </div>
+</section>
+
+@code {
+    private CampagneSaisie saisie = new();
+    private Guid? enEdition; // null : pas de formulaire ; Guid.Empty : nouvelle campagne
+    private int version;
+    private bool occupe;
+    private Reponse? reponse;
+    private string succes = "";
+
+    private void Nouvelle()
+    {
+        saisie = new CampagneSaisie();
+        enEdition = Guid.Empty;
+        reponse = null;
+    }
+
+    private void Modifier(CampagneAdminApi campagne)
+    {
+        saisie = new CampagneSaisie
+        {
+            Type = campagne.Type,
+            Nom = campagne.Nom,
+            Description = campagne.Description,
+            Lien = campagne.Lien.ToString(),
+            ObjectifEnEuros = campagne.Objectif,
+        };
+        enEdition = campagne.Id;
+        reponse = null;
+    }
+
+    private async Task EnregistrerAsync()
+    {
+        bool nouvelle = enEdition == Guid.Empty;
+        await AgirAsync(
+            nouvelle ? Api.CreerCampagneAsync(saisie) : Api.ModifierCampagneAsync(enEdition!.Value, saisie),
+            nouvelle ? "La campagne est ajoutée : elle apparaît sur le site." : "La campagne est modifiée.");
+        if (reponse?.Reussie == true)
+        {
+            enEdition = null;
+        }
+    }
+
+    private async Task AgirAsync(Task<Reponse> action, string messageSucces)
+    {
+        occupe = true;
+        reponse = await action;
+        succes = messageSucces;
+        occupe = false;
+        if (reponse.Reussie)
+        {
+            version++;
+        }
+    }
+}

@@ -1,0 +1,158 @@
+@page "/admin/actualites/nouvelle"
+@page "/admin/actualites/{Id:guid}"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+@inject NavigationManager Navigation
+
+<PageTitle>@(Id is null ? "Nouvelle actualité" : saisie.Titre) – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <a class="retour" href="admin/actualites">← Toutes les actualités</a>
+
+        @if (Id is null)
+        {
+            <h1>Nouvelle actualité</h1>
+            <p>L'actualité est créée en <b>brouillon</b> : personne ne la voit tant que vous ne l'avez pas mise en ligne.</p>
+            @Formulaire("Créer le brouillon")
+            <MessageAction Reponse="reponse" />
+        }
+        else
+        {
+            <Chargement Charger="ChargerAsync" Cle="(Id, version)" Quoi="L'actualité" Context="actualite">
+                <div class="barre-titre">
+                    <h1>@actualite.Titre</h1>
+                    <BadgeStatut Statut="actualite.Statut" />
+                </div>
+
+                <MessageAction Reponse="reponse" Succes="@succes" />
+
+                <div class="barre-actions">
+                    @switch (actualite.Statut)
+                    {
+                        case StatutPublication.Brouillon:
+                            <button type="button" class="btn jaune" disabled="@occupe"
+                                    @onclick="@(() => AgirAsync(Api.PublierActualiteAsync(actualite.Id), "L'actualité est en ligne."))">Mettre en ligne</button>
+                            <BoutonConfirme Texte="Supprimer le brouillon" Question="Supprimer définitivement ce brouillon ?" Confirme="SupprimerAsync" />
+                            break;
+
+                        case StatutPublication.Publie:
+                            <a class="btn" href="actualites/@actualite.Slug" target="_blank">Voir sur le site</a>
+                            <BoutonConfirme Texte="Retirer du site" Question="Retirer cette actualité du site ? Vous pourrez la remettre en ligne."
+                                            Confirme="@(() => AgirAsync(Api.ArchiverActualiteAsync(actualite.Id), "L'actualité est retirée du site (archivée)."))" />
+                            break;
+
+                        default:
+                            <button type="button" class="btn jaune" disabled="@occupe"
+                                    @onclick="@(() => AgirAsync(Api.PublierActualiteAsync(actualite.Id), "L'actualité est de nouveau en ligne."))">Remettre en ligne</button>
+                            break;
+                    }
+                    <button type="button" class="btn" @onclick="() => apercu = !apercu" aria-expanded="@(apercu ? "true" : "false")">
+                        @(apercu ? "Fermer l'aperçu" : "Aperçu")
+                    </button>
+                </div>
+
+                @if (apercu)
+                {
+                    <div class="apercu" aria-label="Aperçu de la page publique">
+                        <p class="small" style="margin-top:0">Aperçu de la page publique (texte en cours de saisie)</p>
+                        <h2>@saisie.Titre</h2>
+                        <Paragraphes Texte="@saisie.Contenu" />
+                    </div>
+                }
+
+                @Formulaire("Enregistrer")
+            </Chargement>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private readonly ActualiteSaisie saisie = new();
+    private ActualiteAdminApi? charge;
+    private Guid? saisieDe;
+    private int version;
+    private bool apercu;
+    private bool occupe;
+    private Reponse? reponse;
+    private string succes = "";
+
+    private async Task<ActualiteAdminApi> ChargerAsync()
+    {
+        charge = await Api.LireActualiteAsync(Id!.Value);
+        if (saisieDe != charge.Id)
+        {
+            Recopier(charge);
+            saisieDe = charge.Id;
+        }
+
+        return charge;
+    }
+
+    private void Recopier(ActualiteAdminApi actualite)
+    {
+        saisie.Titre = actualite.Titre;
+        saisie.Contenu = actualite.Contenu;
+    }
+
+    private RenderFragment Formulaire(string texteBouton) =>
+        @<form @onsubmit="EnregistrerAsync" @onsubmit:preventDefault>
+            <label>
+                Titre
+                <input @bind="saisie.Titre" maxlength="120" required />
+            </label>
+            <label>
+                Texte (laissez une ligne vide entre deux paragraphes)
+                <textarea @bind="saisie.Contenu" rows="12" required></textarea>
+            </label>
+            <div class="btns" style="margin-top:0">
+                <button type="submit" class="btn p" disabled="@occupe">@texteBouton</button>
+                @if (charge is not null)
+                {
+                    <button type="button" class="btn" @onclick="() => Recopier(charge)">Annuler les modifications</button>
+                }
+            </div>
+        </form>;
+
+    private async Task EnregistrerAsync()
+    {
+        if (Id is null)
+        {
+            occupe = true;
+            reponse = await Api.CreerActualiteAsync(saisie);
+            occupe = false;
+            if (reponse is { Reussie: true, Id: { } nouvelle })
+            {
+                Navigation.NavigateTo($"admin/actualites/{nouvelle}", replace: true);
+            }
+
+            return;
+        }
+
+        await AgirAsync(Api.ModifierActualiteAsync(Id.Value, saisie), "L'actualité est enregistrée.");
+    }
+
+    private async Task AgirAsync(Task<Reponse> action, string messageSucces)
+    {
+        occupe = true;
+        reponse = await action;
+        succes = messageSucces;
+        occupe = false;
+        if (reponse.Reussie)
+        {
+            version++;
+        }
+    }
+
+    private async Task SupprimerAsync()
+    {
+        reponse = await Api.SupprimerActualiteAsync(Id!.Value);
+        if (reponse.Reussie)
+        {
+            Navigation.NavigateTo("admin/actualites");
+        }
+    }
+}

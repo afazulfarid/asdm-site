@@ -1,0 +1,36 @@
+@page "/admin"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+
+<PageTitle>Tableau de bord – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <h1>Bonjour !</h1>
+        <p class="lead">Que voulez-vous mettre à jour sur le site ?</p>
+
+        <div class="grid">
+            <a class="m tuile" href="admin/projets">
+                <h2 class="sous-titre">Projets</h2>
+                <p>Présenter un projet, ajouter des photos, le mettre en ligne ou le retirer.</p>
+            </a>
+            <a class="m tuile" href="admin/actualites">
+                <h2 class="sous-titre">Actualités</h2>
+                <p>Raconter un événement, annoncer une nouvelle.</p>
+            </a>
+            <a class="m tuile" href="admin/campagnes">
+                <h2 class="sous-titre">Campagnes HelloAsso</h2>
+                <p>Ajouter le lien d'une collecte, la mettre à la une ou la clôturer.</p>
+            </a>
+            <a class="m tuile" href="admin/mot-de-passe">
+                <h2 class="sous-titre">Mon mot de passe</h2>
+                <p>Choisir un nouveau mot de passe.</p>
+            </a>
+        </div>
+
+        <p class="small" style="margin-top:28px">
+            Rien n'apparaît sur le site tant que vous n'avez pas cliqué sur « Mettre en ligne ».
+            Un contenu en ligne peut toujours être archivé (retiré du site), puis remis en ligne.
+        </p>
+    </div>
+</section>

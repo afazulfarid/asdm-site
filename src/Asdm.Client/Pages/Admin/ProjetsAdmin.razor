@@ -1,0 +1,41 @@
+@page "/admin/projets"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+
+<PageTitle>Projets – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <div class="barre-titre">
+            <h1>Projets</h1>
+            <a class="btn p" href="admin/projets/nouveau">+ Nouveau projet</a>
+        </div>
+
+        <Chargement Charger="Api.ListerProjetsAsync" Quoi="Les projets" Context="projets">
+            @if (projets.Count == 0)
+            {
+                <p class="vide">Aucun projet pour l'instant. Commencez par « Nouveau projet ».</p>
+            }
+            else
+            {
+                <table class="tableau">
+                    <thead>
+                        <tr><th scope="col">Titre</th><th scope="col">Domaine</th><th scope="col">Photos</th><th scope="col">Statut</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (ProjetAdminResumeApi projet in projets)
+                        {
+                            <tr>
+                                <td><a href="admin/projets/@projet.Id">@projet.Titre</a></td>
+                                <td>@Libelles.Domaine(projet.Domaine)</td>
+                                <td>@projet.NombrePhotos</td>
+                                <td><BadgeStatut Statut="projet.Statut" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </Chargement>
+    </div>
+</section>

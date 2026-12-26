@@ -44,6 +44,20 @@ dotnet run --project src/Asdm.Client --launch-profile https   # site → https:/
 En développement, l'API crée et met à jour la base locale « Asdm » toute seule au démarrage, et la remplit
 de données de démonstration fictives (« Exemple : … »). La documentation de l'API (OpenAPI) s'ouvre sur `/scalar`.
 
+### Espace du bureau (`/admin`)
+
+Il n'y a pas d'inscription sur le site : les comptes du bureau se créent sur le serveur, avec une commande.
+Elle tire au sort un mot de passe provisoire et l'affiche une seule fois.
+
+```bash
+dotnet run --project src/Asdm.Api -- creer-compte-bureau prenom.nom@exemple.fr
+dotnet run --project src/Asdm.Api -- reinitialiser-compte-bureau prenom.nom@exemple.fr   # oubli, téléphone perdu, compte bloqué
+```
+
+À la première connexion sur `https://localhost:7139/admin`, la personne configure la double authentification
+(application Google Authenticator, Microsoft Authenticator ou FreeOTP) avant de pouvoir modifier le site.
+En local, les photos téléversées vont dans `src/Asdm.Api/photos-televersees/` (ignoré par Git).
+
 ## Avancement des modules
 
 | Module | Contenu | État |
@@ -55,11 +69,11 @@ de données de démonstration fictives (« Exemple : … »). La documentation d
 | 4 | La couche Application | ✅ |
 | 5 | Base de données SQL Server | ✅ |
 | 6 | L'API | ✅ |
-| 7 | Espace admin | ⏳ |
+| 7 | Espace admin | ✅ |
 | 8 | Formulaire de contact | ⏳ |
 | 9 | Compteur HelloAsso | ⏳ |
 | 10 | Qualité | ⏳ |
 | 11 | Mise en ligne | ⏳ |
 
-Tout se développe et se teste en local (SQL Server dans Docker) jusqu'au module 10 ;
+Tout se développe et se teste en local (SQL Server LocalDB) jusqu'au module 10 ;
 la mise en ligne complète sur Azure arrive au module 11.

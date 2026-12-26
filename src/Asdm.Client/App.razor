@@ -1,6 +1,15 @@
 <Router AppAssembly="@typeof(App).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        @* AuthorizeRouteView : comme RouteView, mais vérifie [Authorize] avant d'afficher la page (espace admin).
+           Les pages publiques n'ont pas cet attribut : elles s'affichent pour tout le monde. *@
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <Authorizing>
+                <p class="attente" role="status">Vérification de la connexion…</p>
+            </Authorizing>
+            <NotAuthorized>
+                <RedirectionConnexion />
+            </NotAuthorized>
+        </AuthorizeRouteView>
         @* Après chaque navigation, le focus va sur le titre h1 : les lecteurs d'écran annoncent la nouvelle page. *@
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>

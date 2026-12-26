@@ -4,11 +4,15 @@ using Asdm.Domain.Projets;
 
 namespace Asdm.Application.Projets;
 
-/// <param name="Url">Adresse de la photo déjà envoyée au service d'images (le téléversement arrive au module 7).</param>
-public sealed record AjouterPhotoCommande(Guid ProjetId, Uri Url, string? TexteAlternatif);
+/// <param name="Contenu">Les octets du fichier envoyé par le bureau.</param>
+public sealed record AjouterPhotoCommande(Guid ProjetId, ReadOnlyMemory<byte> Contenu, string? TexteAlternatif);
 
-/// <summary>Cas d'usage admin : ajouter une photo à un projet.</summary>
-public sealed class AjouterPhotoProjet(IProjetWriter ecriture, IUniteDeTravail uniteDeTravail)
+/// <summary>Cas d'usage admin : téléverser une photo et l'ajouter à un projet.</summary>
+/// <remarks>
+/// Deux systèmes à garder d'accord : le fichier (dans le stockage) et la ligne en base.
+/// Si l'ajout échoue après l'enregistrement du fichier, on supprime le fichier : pas d'image orpheline.
+/// </remarks>
+public sealed class AjouterPhotoProjet(IProjetWriter ecriture, IUniteDeTravail uniteDeTravail, IStockagePhotos stockage)
 {
     public async Task<Resultat<Guid>> ExecuterAsync(AjouterPhotoCommande commande, CancellationToken annulation)
     {
@@ -17,19 +21,35 @@ public sealed class AjouterPhotoProjet(IProjetWriter ecriture, IUniteDeTravail u
             return Resultat.Echec<Guid>(Erreurs.ProjetIntrouvable);
         }
 
-        Resultat<Photo> ajout = Resultat.Capturer(() => projet.AjouterPhoto(commande.Url, commande.TexteAlternatif));
-        if (ajout.Valeur is not { } photo)
+        Resultat<FormatImage> verification = VerificationImage.Verifier(commande.Contenu.Span);
+        if (!verification.EstReussi)
         {
-            return Resultat.Echec<Guid>(ajout.Erreur!);
+            return Resultat.Echec<Guid>(verification.Erreur!);
         }
 
-        await uniteDeTravail.EnregistrerAsync(annulation);
-        return Resultat.Succes(photo.Id);
+        Uri adresse = await stockage.EnregistrerAsync(commande.Contenu, verification.Valeur, annulation);
+        try
+        {
+            Resultat<Photo> ajout = Resultat.Capturer(() => projet.AjouterPhoto(adresse, commande.TexteAlternatif));
+            if (ajout.Valeur is not { } photo)
+            {
+                await stockage.SupprimerAsync(adresse, CancellationToken.None);
+                return Resultat.Echec<Guid>(ajout.Erreur!);
+            }
+
+            await uniteDeTravail.EnregistrerAsync(annulation);
+            return Resultat.Succes(photo.Id);
+        }
+        catch
+        {
+            await stockage.SupprimerAsync(adresse, CancellationToken.None); // la base a échoué : le fichier ne sert à rien
+            throw;
+        }
     }
 }
 
-/// <summary>Cas d'usage admin : retirer une photo d'un projet.</summary>
-public sealed class RetirerPhotoProjet(IProjetWriter ecriture, IUniteDeTravail uniteDeTravail)
+/// <summary>Cas d'usage admin : retirer une photo d'un projet (et supprimer le fichier).</summary>
+public sealed class RetirerPhotoProjet(IProjetWriter ecriture, IUniteDeTravail uniteDeTravail, IStockagePhotos stockage)
 {
     public async Task<Resultat> ExecuterAsync(Guid projetId, Guid photoId, CancellationToken annulation)
     {
@@ -38,12 +58,41 @@ public sealed class RetirerPhotoProjet(IProjetWriter ecriture, IUniteDeTravail u
             return Resultat.Echec(Erreurs.ProjetIntrouvable);
         }
 
+        Uri? adresse = projet.Photos.FirstOrDefault(p => p.Id == photoId)?.Url;
         Resultat retrait = Resultat.Capturer(() => projet.RetirerPhoto(photoId));
-        if (retrait.EstReussi)
+        if (!retrait.EstReussi)
+        {
+            return retrait;
+        }
+
+        await uniteDeTravail.EnregistrerAsync(annulation);
+
+        // Le fichier n'est supprimé qu'une fois la base à jour : jamais de photo affichée sans son image.
+        if (adresse is not null)
+        {
+            await stockage.SupprimerAsync(adresse, CancellationToken.None);
+        }
+
+        return retrait;
+    }
+}
+
+/// <summary>Cas d'usage admin : changer l'ordre des photos (la première est la photo principale).</summary>
+public sealed class DeplacerPhotoProjet(IProjetWriter ecriture, IUniteDeTravail uniteDeTravail)
+{
+    public async Task<Resultat> ExecuterAsync(Guid projetId, Guid photoId, int position, CancellationToken annulation)
+    {
+        if (await ecriture.TrouverAsync(projetId, annulation) is not { } projet)
+        {
+            return Resultat.Echec(Erreurs.ProjetIntrouvable);
+        }
+
+        Resultat deplacement = Resultat.Capturer(() => projet.DeplacerPhoto(photoId, position));
+        if (deplacement.EstReussi)
         {
             await uniteDeTravail.EnregistrerAsync(annulation);
         }
 
-        return retrait;
+        return deplacement;
     }
 }

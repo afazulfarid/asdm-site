@@ -1,0 +1,18 @@
+@* Le résultat de la dernière action : confirmation verte ou erreur rouge, annoncée aux lecteurs d'écran. *@
+@if (Reponse is { } r)
+{
+    @if (r.Reussie)
+    {
+        <p class="ok" role="status">@Succes</p>
+    }
+    else
+    {
+        <p class="erreur" role="alert">@r.Message</p>
+    }
+}
+
+@code {
+    [Parameter] public Reponse? Reponse { get; set; }
+
+    [Parameter] public string Succes { get; set; } = "C'est enregistré.";
+}

@@ -1,6 +1,8 @@
 using Asdm.Client;
+using Asdm.Client.Admin;
 using Asdm.Client.Api;
 
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -15,5 +17,18 @@ string urlApi = builder.Configuration["Api:Url"]
 
 builder.Services.AddScoped(_ => new HttpClient { BaseAddress = new Uri(urlApi) });
 builder.Services.AddScoped<ApiAsdm>();
+
+// Espace admin du bureau : jetons de connexion, appels authentifiés, et « qui est connecté ? » pour les pages.
+builder.Services.AddScoped<SessionBureau>();
+builder.Services.AddScoped<ApiAdmin>();
+builder.Services.AddScoped<EtatConnexion>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<EtatConnexion>());
+builder.Services.AddCascadingAuthenticationState();
+
+// Même règle que l'API (rôle Bureau + double authentification), pour l'affichage seulement :
+// la vraie vérification est faite par l'API à chaque requête.
+builder.Services.AddAuthorizationCore(options => options.AddPolicy(EtatConnexion.PolitiqueBureau, politique => politique
+    .RequireRole("Bureau")
+    .RequireClaim(EtatConnexion.ClaimSession, EtatConnexion.SessionVerifiee)));
 
 await builder.Build().RunAsync();

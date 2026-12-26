@@ -153,14 +153,17 @@ public class ApiTests(ApiDeTest api) : IClassFixture<ApiDeTest>
     }
 
     [Fact]
-    public async Task La_documentation_OpenAPI_decrit_les_endpoints_publics()
+    public async Task La_documentation_OpenAPI_decrit_les_endpoints()
     {
         JsonElement document = await LireJson("/openapi/v1.json");
 
         string[] chemins = [.. document.GetProperty("paths").EnumerateObject().Select(p => p.Name)];
         Assert.Equal(
             ["/api/actualites", "/api/actualites/{slug}", "/api/campagnes", "/api/projets", "/api/projets/{slug}"],
-            chemins.Order(StringComparer.Ordinal));
+            chemins.Where(c => !c.StartsWith("/api/admin", StringComparison.Ordinal) && !c.StartsWith("/api/auth", StringComparison.Ordinal))
+                .Order(StringComparer.Ordinal));
+        Assert.Contains("/api/auth/connexion", chemins);
+        Assert.Contains("/api/admin/projets/{id}/photos", chemins);
         Assert.Equal("API de l'ASDM", document.GetProperty("info").GetProperty("title").GetString());
     }
 

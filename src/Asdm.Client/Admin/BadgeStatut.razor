@@ -1,0 +1,14 @@
+@* Le statut d'un contenu, en mots et en couleur (la couleur seule ne suffit pas). *@
+<span class="statut @Statut.ToString().ToLowerInvariant()">@Libelle</span>
+
+@code {
+    [Parameter, EditorRequired] public StatutPublication Statut { get; set; }
+
+    private string Libelle => Statut switch
+    {
+        StatutPublication.Brouillon => "Brouillon",
+        StatutPublication.Publie => "En ligne",
+        StatutPublication.Archive => "Archivé",
+        _ => Statut.ToString(),
+    };
+}

@@ -1,0 +1,61 @@
+@page "/admin/mot-de-passe"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+
+<PageTitle>Mot de passe – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap etroit">
+        <a class="retour" href="admin">← Tableau de bord</a>
+        <h1>Changer mon mot de passe</h1>
+        <p>
+            Choisissez une phrase d'au moins 12 caractères, facile à retenir pour vous et difficile à deviner,
+            par exemple quatre mots sans rapport entre eux. N'utilisez pas un mot de passe d'un autre site.
+        </p>
+
+        <form @onsubmit="ChangerAsync" @onsubmit:preventDefault>
+            <label>
+                Mot de passe actuel
+                <input type="password" @bind="actuel" autocomplete="current-password" required />
+            </label>
+            <label>
+                Nouveau mot de passe
+                <input type="password" @bind="nouveau" autocomplete="new-password" minlength="12" required />
+            </label>
+            <label>
+                Nouveau mot de passe, une seconde fois
+                <input type="password" @bind="confirmation" autocomplete="new-password" minlength="12" required />
+            </label>
+
+            <MessageAction Reponse="reponse" Succes="Votre mot de passe a été changé." />
+
+            <div><button type="submit" class="btn p" disabled="@occupe">Changer le mot de passe</button></div>
+        </form>
+    </div>
+</section>
+
+@code {
+    private string actuel = "";
+    private string nouveau = "";
+    private string confirmation = "";
+    private Reponse? reponse;
+    private bool occupe;
+
+    private async Task ChangerAsync()
+    {
+        if (nouveau != confirmation)
+        {
+            reponse = new Reponse(false, "Les deux nouveaux mots de passe ne sont pas identiques.");
+            return;
+        }
+
+        occupe = true;
+        reponse = await Api.ChangerMotDePasseAsync(actuel, nouveau);
+        occupe = false;
+        if (reponse.Reussie)
+        {
+            actuel = nouveau = confirmation = "";
+        }
+    }
+}

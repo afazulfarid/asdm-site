@@ -1,0 +1,109 @@
+@page "/admin/double-authentification"
+@layout AdminLayout
+@attribute [Authorize]
+@using QRCoder
+@inject ApiAdmin Api
+@inject NavigationManager Navigation
+
+<PageTitle>Double authentification – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap etroit">
+        <h1>Double authentification</h1>
+
+        @if (codesDeSecours is not null)
+        {
+            <p class="ok" role="status"><b>C'est activé !</b> Votre compte est maintenant protégé par votre téléphone.</p>
+            <h2 class="sous-titre">Vos codes de secours</h2>
+            <p>
+                Si vous perdez votre téléphone, chacun de ces codes permet de vous connecter <b>une fois</b>.
+                Recopiez-les sur papier et rangez-les en lieu sûr : ils ne seront plus jamais affichés.
+            </p>
+            <ul class="codes">
+                @foreach (string c in codesDeSecours)
+                {
+                    <li><code>@c</code></li>
+                }
+            </ul>
+            <p>Pour finir, reconnectez-vous avec le code de votre application.</p>
+            <button type="button" class="btn p" @onclick="SeReconnecterAsync">J'ai noté mes codes, me reconnecter</button>
+        }
+        else
+        {
+            <Chargement Charger="Api.PreparerDoubleAuthentificationAsync" Quoi="Les informations" Context="config">
+                @if (config.Active)
+                {
+                    <p>La double authentification est déjà active sur ce compte.</p>
+                    <a class="btn p" href="admin">Aller au tableau de bord</a>
+                }
+                else
+                {
+                    <p class="lead">
+                        Pour modifier le site, un mot de passe ne suffit pas : il faut aussi un code affiché par votre téléphone.
+                        Un mot de passe volé ne permet donc pas de toucher au site.
+                    </p>
+
+                    <ol class="etapes-admin">
+                        <li>
+                            <b>Installez une application d'authentification</b> sur votre téléphone :
+                            Google Authenticator, Microsoft Authenticator ou FreeOTP (gratuites).
+                        </li>
+                        <li>
+                            <b>Dans l'application, ajoutez un compte en scannant ce code :</b>
+                            <img class="qr" src="@ImageQr(config.AdresseApplication!)" width="220" height="220"
+                                 alt="QR code à scanner avec l'application d'authentification" />
+                            <span class="small">Impossible de scanner ? Saisissez cette clé à la main :
+                                <code>@Grouper(config.Cle!)</code></span>
+                        </li>
+                        <li>
+                            <b>Saisissez le code à 6 chiffres</b> que l'application affiche maintenant :
+                            <form @onsubmit="ActiverAsync" @onsubmit:preventDefault class="en-ligne">
+                                <input @bind="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+                                       aria-label="Code à 6 chiffres" required />
+                                <button type="submit" class="btn p" disabled="@occupe">Activer</button>
+                            </form>
+                            @if (erreur is not null)
+                            {
+                                <p class="erreur" role="alert">@erreur</p>
+                            }
+                        </li>
+                    </ol>
+                }
+            </Chargement>
+        }
+    </div>
+</section>
+
+@code {
+    private string code = "";
+    private string? erreur;
+    private bool occupe;
+    private IReadOnlyList<string>? codesDeSecours;
+
+    private async Task ActiverAsync()
+    {
+        occupe = true;
+        (codesDeSecours, erreur) = await Api.ActiverDoubleAuthentificationAsync(code);
+        occupe = false;
+    }
+
+    private async Task SeReconnecterAsync()
+    {
+        // La session actuelle n'a utilisé que le mot de passe : on en ouvre une nouvelle, avec le code.
+        await Api.SeDeconnecterAsync();
+        Navigation.NavigateTo("admin/connexion");
+    }
+
+    /// <summary>Le QR code est calculé dans le navigateur : la clé ne transite par aucun service extérieur.</summary>
+    private static string ImageQr(string adresse)
+    {
+        using QRCodeGenerator generateur = new();
+        using QRCodeData donnees = generateur.CreateQrCode(adresse, QRCodeGenerator.ECCLevel.M);
+        byte[] png = new PngByteQRCode(donnees).GetGraphic(8);
+        return $"data:image/png;base64,{Convert.ToBase64String(png)}";
+    }
+
+    /// <summary>« ABCD EFGH IJKL… » : plus facile à recopier.</summary>
+    private static string Grouper(string cle) =>
+        string.Join(' ', Enumerable.Range(0, (cle.Length + 3) / 4).Select(i => cle.Substring(i * 4, Math.Min(4, cle.Length - (i * 4)))));
+}

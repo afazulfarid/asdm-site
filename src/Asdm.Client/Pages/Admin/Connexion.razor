@@ -1,0 +1,114 @@
+@page "/admin/connexion"
+@layout AdminLayout
+@inject ApiAdmin Api
+@inject AuthenticationStateProvider Etat
+@inject NavigationManager Navigation
+
+<PageTitle>Connexion – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap etroit">
+        <h1>Connexion</h1>
+        <p class="lead">Espace réservé aux membres du bureau de l'ASDM.</p>
+
+        <form @onsubmit="SeConnecterAsync" @onsubmit:preventDefault>
+            @if (etape == Etape.MotDePasse)
+            {
+                <label>
+                    Adresse e-mail
+                    <input type="email" @bind="email" autocomplete="username" required />
+                </label>
+                <label>
+                    Mot de passe
+                    <input type="password" @bind="motDePasse" autocomplete="current-password" required />
+                </label>
+            }
+            else if (etape == Etape.Code)
+            {
+                <label>
+                    Code à 6 chiffres affiché par votre application d'authentification
+                    <input @bind="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+                </label>
+                <p class="small" style="margin:0">
+                    Téléphone perdu ?
+                    <button type="button" class="lien" @onclick="() => etape = Etape.CodeSecours">Utiliser un code de secours</button>
+                </p>
+            }
+            else
+            {
+                <label>
+                    Un de vos codes de secours (chaque code ne sert qu'une fois)
+                    <input @bind="codeSecours" autocomplete="off" required />
+                </label>
+                <p class="small" style="margin:0">
+                    <button type="button" class="lien" @onclick="() => etape = Etape.Code">Revenir au code de l'application</button>
+                </p>
+            }
+
+            @if (erreur is not null)
+            {
+                <p class="erreur" role="alert">@erreur</p>
+            }
+
+            <div><button type="submit" class="btn p" disabled="@occupe">@(occupe ? "Connexion…" : "Se connecter")</button></div>
+        </form>
+
+        <p class="small" style="margin-top:24px">
+            Mot de passe oublié ou compte bloqué ? Demandez au responsable technique de réinitialiser votre compte.
+        </p>
+    </div>
+</section>
+
+@code {
+    private enum Etape { MotDePasse, Code, CodeSecours }
+
+    [SupplyParameterFromQuery(Name = "retour")] public string? Retour { get; set; }
+
+    private Etape etape = Etape.MotDePasse;
+    private string email = "";
+    private string motDePasse = "";
+    private string code = "";
+    private string codeSecours = "";
+    private string? erreur;
+    private bool occupe;
+
+    private async Task SeConnecterAsync()
+    {
+        occupe = true;
+        erreur = null;
+
+        ResultatConnexion resultat = await Api.SeConnecterAsync(
+            email,
+            motDePasse,
+            etape == Etape.Code ? code : null,
+            etape == Etape.CodeSecours ? codeSecours : null);
+
+        occupe = false;
+        if (!resultat.Reussie)
+        {
+            // Première demande du code : ce n'est pas une erreur, juste l'étape suivante.
+            bool premiereDemande = resultat.CodeRequis && etape == Etape.MotDePasse;
+            if (resultat.CodeRequis && etape == Etape.MotDePasse)
+            {
+                etape = Etape.Code;
+            }
+
+            erreur = premiereDemande ? null : resultat.Message;
+            return;
+        }
+
+        var utilisateur = (await Etat.GetAuthenticationStateAsync()).User;
+        bool verifiee = utilisateur.HasClaim(EtatConnexion.ClaimSession, EtatConnexion.SessionVerifiee);
+        Navigation.NavigateTo(verifiee ? RetourSur() : "admin/double-authentification");
+    }
+
+    /// <summary>
+    /// On ne suit l'adresse de retour que si elle reste dans l'espace admin du site :
+    /// un lien piégé ne peut pas renvoyer vers un autre site après la connexion.
+    /// </summary>
+    private string RetourSur() =>
+        Retour is { } r && r.StartsWith("admin", StringComparison.Ordinal) && !r.Contains("//", StringComparison.Ordinal)
+            && !r.Contains(':', StringComparison.Ordinal) && !r.Contains('\\', StringComparison.Ordinal)
+            ? r
+            : "admin";
+}

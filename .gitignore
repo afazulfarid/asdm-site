@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Photos téléversées en local par l'espace admin (module 7)
+photos-televersees/
