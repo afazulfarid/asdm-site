@@ -37,8 +37,26 @@ public sealed class MarquerMessageLu(IMessageContactWriter ecriture, IUniteDeTra
 }
 
 /// <summary>
+/// Cas d'usage admin : supprimer un message tout de suite (demande d'effacement d'un visiteur, spam passé au travers).
+/// </summary>
+public sealed class SupprimerMessage(IMessageContactWriter ecriture, IUniteDeTravail uniteDeTravail)
+{
+    public async Task<Resultat> ExecuterAsync(Guid id, CancellationToken annulation)
+    {
+        if (await ecriture.TrouverAsync(id, annulation) is not { } message)
+        {
+            return Resultat.Echec(Erreurs.MessageIntrouvable);
+        }
+
+        ecriture.Supprimer(message);
+        await uniteDeTravail.EnregistrerAsync(annulation);
+        return Resultat.Succes();
+    }
+}
+
+/// <summary>
 /// Cas d'usage technique (RGPD) : supprimer les messages plus vieux que la durée de conservation.
-/// Une tâche planifiée l'appellera chaque jour (module 8).
+/// La tâche planifiée de l'API (SuppressionMessagesExpires) l'appelle au démarrage, puis chaque jour.
 /// </summary>
 public sealed class SupprimerMessagesExpires(
     IMessageContactWriter ecriture,

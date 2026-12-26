@@ -2,6 +2,7 @@ using Asdm.Api.Authentification;
 using Asdm.Application.Actualites;
 using Asdm.Application.Campagnes;
 using Asdm.Application.Commun;
+using Asdm.Application.Contact;
 using Asdm.Application.Projets;
 using Asdm.Domain.Projets;
 
@@ -31,6 +32,9 @@ public static class EspaceAdmin
 
     /// <summary>Un peu plus que la taille maximale d'une photo, pour laisser la place à l'enveloppe du formulaire.</summary>
     private const long TailleMaxRequetePhoto = VerificationImage.TailleMax + (512 * 1024);
+
+    /// <summary>Messages par page dans l'espace admin.</summary>
+    public const int TailleMessages = 20;
 
     public static IEndpointRouteBuilder MapEspaceAdmin(this IEndpointRouteBuilder app)
     {
@@ -79,6 +83,15 @@ public static class EspaceAdmin
             .WithSummary("Met la campagne à la une de l'accueil (l'ancienne quitte la une).");
         campagnes.MapPost("/{id:guid}/cloture", async (Guid id, CloturerCampagne cas, CancellationToken a) => VersHttp(await cas.ExecuterAsync(id, a)))
             .WithSummary("Clôture la campagne : elle disparaît du site.");
+
+        RouteGroupBuilder messages = admin.MapGroup("/messages").WithTags("Admin : messages de contact");
+        messages.MapGet("", async (ConsulterMessages cas, CancellationToken a, int page = 1, int taille = TailleMessages) =>
+            VersHttp(await cas.ListerAsync(page, taille, a)))
+            .WithSummary("Les messages reçus par le formulaire de contact, les plus récents d'abord.");
+        messages.MapPost("/{id:guid}/lecture", async (Guid id, MarquerMessageLu cas, CancellationToken a) => VersHttp(await cas.ExecuterAsync(id, a)))
+            .WithSummary("Marque le message comme lu.");
+        messages.MapDelete("/{id:guid}", async (Guid id, SupprimerMessage cas, CancellationToken a) => VersHttp(await cas.ExecuterAsync(id, a)))
+            .WithSummary("Supprime définitivement le message (par exemple à la demande de son auteur).");
 
         return app;
     }

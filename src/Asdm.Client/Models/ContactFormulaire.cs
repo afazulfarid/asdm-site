@@ -7,10 +7,12 @@ namespace Asdm.Client.Models;
 /// RGPD : on ne demande que le strict nécessaire (nom, e-mail, message).
 /// Les attributs de validation affichent des messages clairs en français.
 /// </summary>
+/// <remarks>
+/// Cette validation dans le navigateur sert le CONFORT du visiteur (erreur affichée tout de suite).
+/// Elle ne protège rien : un robot appelle l'API directement. La vraie validation est faite par l'API (Domaine).
+/// </remarks>
 public sealed class ContactFormulaire
 {
-    public static readonly IReadOnlyList<string> Sujets = ["Information", "Don", "Partenariat", "Bénévolat"];
-
     [Required(ErrorMessage = "Indiquez votre nom.")]
     [StringLength(100, ErrorMessage = "Le nom ne doit pas dépasser 100 caractères.")]
     public string Nom { get; set; } = "";
@@ -20,14 +22,16 @@ public sealed class ContactFormulaire
     [StringLength(254)]
     public string Email { get; set; } = "";
 
-    [Required]
-    public string Sujet { get; set; } = Sujets[0];
+    public SujetContact Sujet { get; set; } = SujetContact.Information;
 
     [Required(ErrorMessage = "Écrivez votre message.")]
     [StringLength(4000, MinimumLength = 10, ErrorMessage = "Votre message doit faire entre 10 et 4 000 caractères.")]
     public string Message { get; set; } = "";
 
-    // Case d'information non pré-cochée (exigence RGPD du plan).
+    // Case d'information non pré-cochée (exigence RGPD du plan). Elle n'est pas envoyée à l'API.
     [Range(typeof(bool), "true", "true", ErrorMessage = "Cochez la case pour confirmer que vous avez lu l'information.")]
     public bool InformationLue { get; set; }
+
+    /// <summary>Champ piège à robots : invisible pour les visiteurs, il doit rester vide.</summary>
+    public string SiteWeb { get; set; } = "";
 }

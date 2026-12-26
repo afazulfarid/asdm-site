@@ -1,0 +1,94 @@
+@page "/admin/messages"
+@layout AdminLayout
+@attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
+
+<PageTitle>Messages – Espace du bureau</PageTitle>
+
+<section class="band">
+    <div class="wrap">
+        <h1>Messages reçus</h1>
+        <p>
+            Les messages envoyés par le formulaire de contact du site, les plus récents d'abord.
+            Chaque message arrive aussi par e-mail sur la boîte de l'association.
+        </p>
+
+        <MessageAction Reponse="reponse" Succes="@succes" />
+
+        <Chargement Charger="() => Api.ListerMessagesAsync(Page)" Cle="(Page, version)" Quoi="Les messages" Context="messages">
+            @if (messages.Total == 0)
+            {
+                <p class="vide">Aucun message pour l'instant.</p>
+            }
+            else
+            {
+                <ul class="messages">
+                    @foreach (MessageContactApi message in messages.Elements)
+                    {
+                        <li class="m message @(message.EstLu ? "lu" : null)">
+                            <p class="entete">
+                                @if (!message.EstLu)
+                                {
+                                    <span class="statut publie">Nouveau</span>
+                                }
+                                <b>@message.Nom</b>
+                                <a href="@LienReponse(message)">@message.Email</a>
+                                <span class="small">@Libelles.Sujet(message.Sujet) · reçu le @Format.DateCourte(message.RecuLe)</span>
+                            </p>
+
+                            @* Blazor échappe le texte : un message piégé (balises, script) s'affiche tel quel, sans s'exécuter. *@
+                            <p class="texte-message">@message.Message</p>
+
+                            <div class="btns" style="margin-top:0">
+                                <a class="btn petit p" href="@LienReponse(message)">Répondre par e-mail</a>
+                                @if (!message.EstLu)
+                                {
+                                    <button type="button" class="btn petit" disabled="@occupe"
+                                            @onclick="@(() => AgirAsync(Api.MarquerMessageLuAsync(message.Id), "Le message est marqué comme lu."))">Marquer comme lu</button>
+                                }
+                                <BoutonConfirme Texte="Supprimer" Classe="petit"
+                                                Question="Supprimer définitivement ce message ?"
+                                                Confirme="@(() => AgirAsync(Api.SupprimerMessageAsync(message.Id), "Le message est supprimé."))" />
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                <Pagination Page="messages.Numero" NombreDePages="messages.NombreDePages" Adresse="admin/messages" />
+            }
+        </Chargement>
+
+        <p class="small" style="margin-top:28px">
+            RGPD : les messages sont supprimés automatiquement 12 mois après leur réception.
+            Si une personne demande l'effacement de ses données, supprimez son message ici.
+        </p>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? NumeroDemande { get; set; }
+
+    private int Page => NumeroDemande is > 0 ? NumeroDemande.Value : 1;
+
+    private int version;
+    private bool occupe;
+    private Reponse? reponse;
+    private string succes = "";
+
+    /// <summary>« Répondre » ouvre la messagerie avec l'adresse et un sujet déjà remplis.</summary>
+    private static string LienReponse(MessageContactApi message) =>
+        $"mailto:{Uri.EscapeDataString(message.Email)}?subject={Uri.EscapeDataString($"Re : votre message à l'ASDM ({Libelles.Sujet(message.Sujet)})")}";
+
+    private async Task AgirAsync(Task<Reponse> action, string messageSucces)
+    {
+        occupe = true;
+        reponse = await action;
+        succes = messageSucces;
+        occupe = false;
+        if (reponse.Reussie)
+        {
+            version++;
+        }
+    }
+}

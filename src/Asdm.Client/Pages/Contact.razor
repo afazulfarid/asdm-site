@@ -1,4 +1,5 @@
 @page "/contact"
+@inject ApiAsdm Api
 
 <Seo Titre="Nous contacter"
      Description="Une question, une envie de vous engager ou de proposer un partenariat ? Écrivez à l'ASDM." />
@@ -23,9 +24,9 @@
             <h2>Écrire un message</h2>
             @if (envoye)
             {
-                <p class="ok" role="status">
-                    <b>Merci @formulaire.Nom !</b> (Aperçu : le formulaire n'est pas encore relié à la boîte mail
-                    de l'association, ce message n'a pas été envoyé. Ce sera fait au module 10.)
+                <p class="ok" role="status" tabindex="-1" @ref="confirmation">
+                    <b>Merci @formulaire.Nom, votre message est bien arrivé !</b>
+                    Un membre du bureau vous répondra par e-mail à l'adresse @formulaire.Email.
                 </p>
                 <p style="margin-top:16px"><button type="button" class="btn" @onclick="Recommencer">Écrire un autre message</button></p>
             }
@@ -50,9 +51,9 @@
                     <label>
                         Sujet
                         <InputSelect @bind-Value="formulaire.Sujet">
-                            @foreach (var sujet in ContactFormulaire.Sujets)
+                            @foreach (SujetContact sujet in Enum.GetValues<SujetContact>())
                             {
-                                <option value="@sujet">@sujet</option>
+                                <option value="@sujet">@Libelles.Sujet(sujet)</option>
                             }
                         </InputSelect>
                     </label>
@@ -62,6 +63,15 @@
                         <InputTextArea @bind-Value="formulaire.Message" />
                         <ValidationMessage For="() => formulaire.Message" />
                     </label>
+
+                    @* Piège à robots : hors de l'écran, ignoré par les lecteurs d'écran et la touche Tab.
+                       Un humain ne le remplit jamais ; un robot qui remplit tout se trahit. *@
+                    <div class="piege" aria-hidden="true">
+                        <label>
+                            Ne remplissez pas ce champ
+                            <InputText @bind-Value="formulaire.SiteWeb" tabindex="-1" autocomplete="off" />
+                        </label>
+                    </div>
 
                     <div>
                         <label class="check">
@@ -74,6 +84,11 @@
                         </label>
                         <ValidationMessage For="() => formulaire.InformationLue" />
                     </div>
+
+                    @if (erreur is not null)
+                    {
+                        <p class="erreur" role="alert">@erreur</p>
+                    }
 
                     <button class="btn p" type="submit" style="justify-self:start" disabled="@envoiEnCours">
                         @(envoiEnCours ? "Envoi en cours…" : "Envoyer")
@@ -92,27 +107,41 @@
     private ContactFormulaire formulaire = new();
     private bool envoiEnCours;
     private bool envoye;
+    private string? erreur;
+    private ElementReference confirmation;
+    private bool focusAFaire;
 
     protected override void OnParametersSet()
     {
-        if (SujetDemande is not null && ContactFormulaire.Sujets.Contains(SujetDemande))
+        if (Enum.TryParse(SujetDemande, ignoreCase: true, out SujetContact sujet) && Enum.IsDefined(sujet))
         {
-            formulaire.Sujet = SujetDemande;
+            formulaire.Sujet = sujet;
         }
     }
 
     private async Task EnvoyerAsync()
     {
         envoiEnCours = true;
-        // Module 10 : appel à l'API (POST /api/contact). Ici, on simule un court délai.
-        await Task.Delay(400);
+        erreur = await Api.EnvoyerMessageAsync(formulaire);
         envoiEnCours = false;
-        envoye = true;
+        envoye = erreur is null;
+        focusAFaire = envoye;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool premierAffichage)
+    {
+        // Accessibilité : après l'envoi, le focus va sur la confirmation, qui est lue par les lecteurs d'écran.
+        if (focusAFaire)
+        {
+            focusAFaire = false;
+            await confirmation.FocusAsync();
+        }
     }
 
     private void Recommencer()
     {
         formulaire = new ContactFormulaire();
         envoye = false;
+        erreur = null;
     }
 }

@@ -1,11 +1,19 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+using Asdm.Application.Abstractions;
 using Asdm.Infrastructure.Identite;
 using Asdm.Infrastructure.Persistance;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Asdm.Api.IntegrationTests.Http;
 
@@ -40,6 +48,55 @@ public sealed class ApiDeTest : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Demonstration:Remplir", "false");
         builder.UseSetting("Photos:Dossier", DossierPhotos);
         builder.UseSetting("Photos:UrlPublique", UrlPhotos);
+
+        // Les tests envoient beaucoup de messages depuis la même « adresse IP » : on relâche la limitation.
+        // Le test de la limitation la resserre pour lui seul (voir ContactTests).
+        builder.UseSetting("Contact:EnvoisParFenetre", "1000");
+
+        // Les services de test sont ajoutés APRÈS ceux de Program.cs : ils remplacent les vrais.
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton(Emails);
+            services.AddSingleton<IEmailSender>(Emails);
+        });
+    }
+
+    /// <summary>Les e-mails que l'API a « envoyés » pendant les tests.</summary>
+    public EmailsEnvoyes Emails { get; } = new();
+
+    /// <summary>
+    /// Crée un membre du bureau, configure sa double authentification et renvoie un jeton d'accès complet.
+    /// </summary>
+    public async Task<string> JetonBureauAsync(HttpClient http)
+    {
+        string email = $"membre-{Guid.NewGuid():N}@exemple.fr";
+        string motDePasse = await CreerCompteAsync(email);
+
+        string jetonSimple = await JetonAsync(await http.PostAsJsonAsync("/api/auth/connexion", new { email, motDePasse }));
+
+        using HttpRequestMessage lecture = new(HttpMethod.Get, "/api/auth/double-authentification");
+        lecture.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jetonSimple);
+        using HttpResponseMessage config = await http.SendAsync(lecture);
+        string cle = JsonDocument.Parse(await config.Content.ReadAsStringAsync()).RootElement.GetProperty("cle").GetString()!;
+
+        // Le code de la tranche précédente pour l'activation, celui de maintenant pour la connexion.
+        using HttpRequestMessage activation = new(HttpMethod.Post, "/api/auth/double-authentification")
+        {
+            Content = JsonContent.Create(new { code = CodeApplication.Calculer(cle, DateTimeOffset.UtcNow.AddSeconds(-30)) }),
+        };
+        activation.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jetonSimple);
+        using HttpResponseMessage activee = await http.SendAsync(activation);
+        Assert.Equal(HttpStatusCode.OK, activee.StatusCode);
+
+        return await JetonAsync(await http.PostAsJsonAsync(
+            "/api/auth/connexion", new { email, motDePasse, code = CodeApplication.Calculer(cle, DateTimeOffset.UtcNow) }));
+    }
+
+    private static async Task<string> JetonAsync(HttpResponseMessage reponse)
+    {
+        Assert.Equal(HttpStatusCode.OK, reponse.StatusCode);
+        return JsonDocument.Parse(await reponse.Content.ReadAsStringAsync()).RootElement.GetProperty("accessToken").GetString()!;
     }
 
     /// <summary>Démarre l'API (ce qui crée la base de test par les migrations).</summary>

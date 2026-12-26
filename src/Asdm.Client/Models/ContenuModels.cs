@@ -16,6 +16,9 @@ public enum TypeCampagne { Don, EvenementCulturel, CagnotteProjet }
 /// <summary>Les domaines d'action des projets (mêmes noms que dans l'API).</summary>
 public enum DomaineProjet { Education, Sante, EauEtAssainissement, CultureEtJeunesse, AideAuxPlusDemunis }
 
+/// <summary>Les sujets du formulaire de contact (mêmes noms que dans l'API).</summary>
+public enum SujetContact { Information, Don, Partenariat, Benevolat }
+
 /// <summary>Une campagne HelloAsso affichée sur le site (don, événement, cagnotte).</summary>
 public sealed record Campagne(
     TypeCampagne Type,

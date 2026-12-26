@@ -288,3 +288,12 @@ dd { margin: 0; }
 .codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0; list-style: none; }
 .codes code { font-size: 18px; letter-spacing: 1px; }
 .camp.cloturee { opacity: .7; }
+
+/* Formulaire de contact : champ piège à robots, hors de l'écran (pas display:none, que certains robots repèrent). */
+.piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Espace admin : messages de contact */
+.messages { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.message.lu { opacity: .8; }
+.message .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
+.message .texte-message { white-space: pre-line; overflow-wrap: anywhere; margin: 12px 0; }

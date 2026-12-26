@@ -3,6 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using Asdm.Client.Data;
+using Asdm.Client.Models;
+
 namespace Asdm.Client.Api;
 
 /// <summary>
@@ -36,6 +39,57 @@ public sealed class ApiAsdm(HttpClient http)
 
     public Task<IReadOnlyList<CampagneApi>> ListerCampagnesAsync() =>
         LireAsync<IReadOnlyList<CampagneApi>>("api/campagnes");
+
+    /// <summary>Envoie le formulaire de contact.</summary>
+    /// <returns><c>null</c> si le message est bien arrivé, sinon le message d'erreur à afficher.</returns>
+    public async Task<string?> EnvoyerMessageAsync(ContactFormulaire formulaire)
+    {
+        try
+        {
+            // On envoie seulement ce dont l'API a besoin (pas la case d'information, qui ne concerne que l'affichage).
+            using HttpResponseMessage reponse = await http.PostAsJsonAsync("api/contact", new
+            {
+                formulaire.Nom,
+                formulaire.Email,
+                formulaire.Sujet,
+                formulaire.Message,
+                formulaire.SiteWeb,
+            }, Json);
+
+            if (reponse.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            return reponse.StatusCode switch
+            {
+                HttpStatusCode.TooManyRequests =>
+                    "Vous avez envoyé plusieurs messages en peu de temps. Patientez quelques minutes, puis réessayez.",
+                HttpStatusCode.BadRequest => await DetailAsync(reponse) ?? "Vérifiez les champs du formulaire.",
+                _ => $"Le message n'a pas pu être envoyé. Réessayez plus tard, ou écrivez-nous à {Association.Email}.",
+            };
+        }
+        catch (HttpRequestException)
+        {
+            return "Le serveur ne répond pas. Vérifiez votre connexion internet, puis réessayez.";
+        }
+    }
+
+    /// <summary>Le texte « detail » d'une réponse d'erreur (format Problem Details), s'il y en a un.</summary>
+    private static async Task<string?> DetailAsync(HttpResponseMessage reponse)
+    {
+        try
+        {
+            JsonElement probleme = await reponse.Content.ReadFromJsonAsync<JsonElement>(Json);
+            return probleme.ValueKind == JsonValueKind.Object && probleme.TryGetProperty("detail", out JsonElement detail)
+                ? detail.GetString()
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
 
     private async Task<T> LireAsync<T>(string adresse) =>
         await http.GetFromJsonAsync<T>(adresse, Json)

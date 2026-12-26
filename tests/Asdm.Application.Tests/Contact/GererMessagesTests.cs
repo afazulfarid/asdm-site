@@ -64,4 +64,26 @@ public class GererMessagesTests
         Assert.True(resultat.EstReussi);
         Assert.Equal(Donnees.Maintenant, message.LuLe);
     }
+
+    [Fact]
+    public async Task Supprimer_un_message_l_efface_tout_de_suite()
+    {
+        MessageContact message = UnMessageRecuLe(Donnees.Maintenant.AddDays(-2));
+        _ecriture.TrouverAsync(message.Id, Arg.Any<CancellationToken>()).Returns(message);
+
+        Resultat resultat = await new SupprimerMessage(_ecriture, _uniteDeTravail).ExecuterAsync(message.Id, CancellationToken.None);
+
+        Assert.True(resultat.EstReussi);
+        _ecriture.Received(1).Supprimer(message);
+        await _uniteDeTravail.Received(1).EnregistrerAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Supprimer_un_message_inconnu_repond_introuvable()
+    {
+        Resultat resultat = await new SupprimerMessage(_ecriture, _uniteDeTravail).ExecuterAsync(Guid.NewGuid(), CancellationToken.None);
+
+        Assert.Equal(TypeErreur.Introuvable, resultat.Erreur?.Type);
+        await _uniteDeTravail.DidNotReceiveWithAnyArgs().EnregistrerAsync(default);
+    }
 }
