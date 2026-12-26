@@ -1,0 +1,28 @@
+@implements IDisposable
+@inject CompteurMessages Compteur
+@inject NavigationManager Navigation
+
+@* Le nombre de messages non lus, à côté de « Messages » dans le menu. Recompté à chaque changement de page. *@
+@if (Compteur.NonLus > 0)
+{
+    <span class="pastille"><span class="sr-only">, </span>@Compteur.NonLus<span class="sr-only"> non lu@(Compteur.NonLus > 1 ? "s" : "")</span></span>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        Compteur.Change += Redessiner;
+        Navigation.LocationChanged += Recompter;
+        await Compteur.RafraichirAsync();
+    }
+
+    private void Redessiner() => _ = InvokeAsync(StateHasChanged);
+
+    private void Recompter(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Compteur.RafraichirAsync);
+
+    public void Dispose()
+    {
+        Compteur.Change -= Redessiner;
+        Navigation.LocationChanged -= Recompter;
+    }
+}

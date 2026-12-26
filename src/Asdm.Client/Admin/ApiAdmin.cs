@@ -143,12 +143,19 @@ public sealed class ApiAdmin(HttpClient http, SessionBureau session)
 
     public Task<Reponse> CloturerCampagneAsync(Guid id) => ActionAsync(HttpMethod.Post, $"api/admin/campagnes/{id}/cloture");
 
+    // ---------- Tableau de bord ----------
+
+    public Task<TableauDeBordApi> LireTableauDeBordAsync() => LireAsync<TableauDeBordApi>("api/admin/tableau-de-bord");
+
     // ---------- Messages de contact ----------
 
     public const int TailleMessages = 20;
 
     public Task<PageApi<MessageContactApi>> ListerMessagesAsync(int page) =>
         LireAsync<PageApi<MessageContactApi>>($"api/admin/messages?page={page}&taille={TailleMessages}");
+
+    public async Task<int> CompterMessagesNonLusAsync() =>
+        (await LireAsync<NombreMessagesApi>("api/admin/messages/non-lus")).Nombre;
 
     public Task<Reponse> MarquerMessageLuAsync(Guid id) => ActionAsync(HttpMethod.Post, $"api/admin/messages/{id}/lecture");
 

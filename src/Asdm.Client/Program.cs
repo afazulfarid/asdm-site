@@ -22,6 +22,7 @@ builder.Services.AddScoped<ApiAsdm>();
 builder.Services.AddScoped<SessionBureau>();
 builder.Services.AddScoped<ApiAdmin>();
 builder.Services.AddScoped<EtatConnexion>();
+builder.Services.AddScoped<CompteurMessages>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<EtatConnexion>());
 builder.Services.AddCascadingAuthenticationState();
 

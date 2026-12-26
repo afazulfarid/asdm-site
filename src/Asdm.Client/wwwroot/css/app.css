@@ -297,3 +297,59 @@ dd { margin: 0; }
 .message.lu { opacity: .8; }
 .message .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; }
 .message .texte-message { white-space: pre-line; overflow-wrap: anywhere; margin: 12px 0; }
+
+/* ---------- Espace admin : menu latéral et tableau de bord ---------- */
+/* Un outil de travail, pas une vitrine : titres plus petits, marges plus serrées que sur le site public. */
+.admin-main .band { padding-block: clamp(20px, 3vw, 36px); }
+.admin-main h1 { font-size: clamp(28px, 3.5vw, 36px); }
+.admin-main .sous-titre { font-size: 21px; }
+
+/* Téléphone : bandeau vert en haut, menu replié derrière le bouton « Menu ». */
+.admin-barre {
+    position: sticky; top: 0; z-index: 5; background: var(--gd); color: #fff;
+    padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+.admin-barre .brand { font-size: 20px; }
+.admin-barre .brand img { width: 40px; height: 40px; }
+.admin-nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding: 4px 0 8px; }
+.admin-nav.open { display: flex; }
+.admin-nav a, .admin-nav .lien {
+    color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 10px; font: 700 16px Nunito, sans-serif;
+    min-height: 44px; display: flex; align-items: center; gap: 10px;
+}
+.admin-nav .lien { background: none; border: 0; width: 100%; text-align: left; cursor: pointer; }
+.admin-nav a:hover, .admin-nav .lien:hover { background: rgba(255, 255, 255, .12); }
+.admin-nav a.on { background: rgba(255, 255, 255, .16); box-shadow: inset 4px 0 0 var(--y); }
+.pastille {
+    margin-left: auto; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 99px;
+    background: var(--y); color: #0c3b1d; font-size: 14px; font-weight: 800; display: inline-grid; place-items: center;
+}
+.admin-compte { border-top: 1px solid rgba(255, 255, 255, .15); margin-top: 8px; padding-top: 8px; display: grid; gap: 2px; }
+.admin-compte .small { color: #c9dccd; padding: 0 12px 4px; overflow-wrap: anywhere; }
+
+/* Ordinateur : menu fixe sur le côté, toujours visible. */
+@media (min-width: 961px) {
+    .admin-app:has(> .admin-barre) { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100vh; align-items: start; }
+    .admin-barre { flex-direction: column; align-items: stretch; flex-wrap: nowrap; height: 100vh; padding: 20px 14px; overflow-y: auto; }
+    .admin-barre .brand { padding: 0 6px 12px; }
+    .admin-nav { display: flex; flex: 1; padding: 0; }
+    .admin-compte { margin-top: auto; }
+}
+
+/* Chiffres clés : chacun est un lien vers sa rubrique. */
+.kpis { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; }
+.kpi {
+    display: grid; gap: 2px; height: 100%; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); text-decoration: none;
+}
+.kpi:hover { border-color: var(--g); }
+.kpi-chiffre { font: 800 40px/1 "Baloo 2", sans-serif; color: var(--g); }
+.kpi-titre { font-weight: 800; }
+.kpi.alerte { border: 2px solid var(--g); background: var(--y2); }
+.tableau-bord { margin-top: 20px; gap: 20px; }
+.tableau-bord .sous-titre { margin-top: 0; }
+.a-traiter { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.derniers-messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.derniers-messages li + li { border-top: 1px solid var(--line); padding-top: 14px; }
+.derniers-messages .entete { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.derniers-messages .extrait { margin: 4px 0 0; color: var(--mute); overflow-wrap: anywhere; }

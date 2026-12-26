@@ -74,3 +74,21 @@ public sealed record ResultatConnexion(bool Reussie, bool CodeRequis, string? Me
 /// <summary>Un message reçu par le formulaire de contact.</summary>
 public sealed record MessageContactApi(
     Guid Id, string Nom, string Email, SujetContact Sujet, string Message, DateTimeOffset RecuLe, bool EstLu);
+/// <summary>Ce qui mérite l'attention du bureau (mêmes noms que dans l'API).</summary>
+public enum TypeATraiter { ProjetEnLigneSansPhoto, AucuneCampagneALaUne, ProjetBrouillon, ActualiteBrouillon }
+
+public sealed record PointATraiterApi(TypeATraiter Type, Guid? Id, string? Titre);
+
+/// <summary>L'accueil de l'espace admin : chiffres clés, points à traiter, derniers messages.</summary>
+public sealed record TableauDeBordApi(
+    int MessagesNonLus,
+    IReadOnlyList<MessageContactApi> DerniersMessages,
+    int ProjetsEnLigne,
+    int ProjetsBrouillons,
+    int ActualitesEnLigne,
+    int ActualitesBrouillons,
+    int CampagnesEnCours,
+    decimal MontantCollecteEnCours,
+    IReadOnlyList<PointATraiterApi> ATraiter);
+
+public sealed record NombreMessagesApi(int Nombre);

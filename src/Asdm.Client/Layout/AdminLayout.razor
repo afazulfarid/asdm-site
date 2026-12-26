@@ -1,54 +1,95 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject ApiAdmin Api
 @inject NavigationManager Navigation
 
-@* Mise en page de l'espace admin : sobre, et jamais indexée par les moteurs de recherche. *@
+@* Mise en page de l'espace admin : sobre, et jamais indexée par les moteurs de recherche.
+   Membre du bureau vérifié : menu latéral (ordinateur) ou bouton « Menu » (téléphone).
+   Sinon (connexion, double authentification) : simple bandeau en haut.
+   La page elle-même (@Body) n'est écrite qu'une fois, hors des deux cas : elle n'est pas recréée
+   (et ne perd pas sa saisie) quand l'état de connexion change. *@
 <HeadContent>
     <meta name="robots" content="noindex, nofollow" />
 </HeadContent>
 
 <a class="skip" href="#contenu">Aller au contenu</a>
 
-<header class="site-header admin">
-    <div class="wrap">
-        <a class="brand" href="admin">
-            <img src="images/logo-asdm.jpg" alt="" width="40" height="40" />
-            <span>Espace du bureau</span>
-        </a>
+<div class="admin-app">
+    <AuthorizeView Policy="@EtatConnexion.PolitiqueBureau">
+        <Authorized>
+            <header class="admin-barre">
+                <a class="brand" href="admin">
+                    <img src="images/logo-asdm.jpg" alt="" width="40" height="40" />
+                    <span>Espace du bureau</span>
+                </a>
 
-        <AuthorizeView Policy="@EtatConnexion.PolitiqueBureau">
-            <nav class="site-nav" aria-label="Menu de l'espace admin">
-                <NavLink href="admin" Match="NavLinkMatch.All" ActiveClass="on">Tableau de bord</NavLink>
-                <NavLink href="admin/projets" ActiveClass="on">Projets</NavLink>
-                <NavLink href="admin/actualites" ActiveClass="on">Actualités</NavLink>
-                <NavLink href="admin/campagnes" ActiveClass="on">Campagnes</NavLink>
-                <NavLink href="admin/messages" ActiveClass="on">Messages</NavLink>
-            </nav>
-        </AuthorizeView>
+                <button type="button" class="menu" aria-expanded="@(menuOuvert ? "true" : "false")"
+                        aria-controls="menu-admin" @onclick="() => menuOuvert = !menuOuvert">
+                    <i aria-hidden="true"></i>Menu
+                </button>
 
-        <AuthorizeView>
-            <div class="compte">
-                <span class="small">@context.User.Identity?.Name</span>
-                <button type="button" class="btn petit" @onclick="SeDeconnecterAsync">Se déconnecter</button>
-            </div>
-        </AuthorizeView>
-    </div>
-</header>
+                <nav id="menu-admin" class="admin-nav @(menuOuvert ? "open" : null)" aria-label="Menu de l'espace admin">
+                    <NavLink href="admin" Match="NavLinkMatch.All" ActiveClass="on">Tableau de bord</NavLink>
+                    <NavLink href="admin/messages" ActiveClass="on">Messages<BadgeMessages /></NavLink>
+                    <NavLink href="admin/projets" ActiveClass="on">Projets</NavLink>
+                    <NavLink href="admin/actualites" ActiveClass="on">Actualités</NavLink>
+                    <NavLink href="admin/campagnes" ActiveClass="on">Campagnes HelloAsso</NavLink>
 
-<main id="contenu" tabindex="-1">
-    <ErrorBoundary>
-        @Body
-    </ErrorBoundary>
-</main>
+                    <div class="admin-compte">
+                        <span class="small">@context.User.Identity?.Name</span>
+                        <NavLink href="admin/mot-de-passe" ActiveClass="on">Mon mot de passe</NavLink>
+                        <a href="" target="_blank" rel="noopener">Voir le site<span class="sr-only"> (nouvel onglet)</span> ↗</a>
+                        <button type="button" class="lien" @onclick="SeDeconnecterAsync">Se déconnecter</button>
+                    </div>
+                </nav>
+            </header>
+        </Authorized>
+        <NotAuthorized>
+            <header class="site-header admin">
+                <div class="wrap">
+                    <a class="brand" href="admin">
+                        <img src="images/logo-asdm.jpg" alt="" width="40" height="40" />
+                        <span>Espace du bureau</span>
+                    </a>
+                    @* Connecté avec le mot de passe, mais sans double authentification : on peut quand même se déconnecter. *@
+                    <AuthorizeView Context="compte">
+                        <div class="compte">
+                            <span class="small">@compte.User.Identity?.Name</span>
+                            <button type="button" class="btn petit" @onclick="SeDeconnecterAsync">Se déconnecter</button>
+                        </div>
+                    </AuthorizeView>
+                </div>
+            </header>
+        </NotAuthorized>
+    </AuthorizeView>
 
-<footer class="admin-pied">
-    <div class="wrap small"><a href="">Voir le site public</a></div>
-</footer>
+    <main id="contenu" tabindex="-1" class="admin-main">
+        <ErrorBoundary>
+            @Body
+        </ErrorBoundary>
+    </main>
+</div>
 
 @code {
+    private bool menuOuvert;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += FermerMenu;
+
+    // Sur téléphone, le menu se referme dès qu'on change de page.
+    private void FermerMenu(object? sender, LocationChangedEventArgs e)
+    {
+        if (menuOuvert)
+        {
+            menuOuvert = false;
+            StateHasChanged();
+        }
+    }
+
     private async Task SeDeconnecterAsync()
     {
         await Api.SeDeconnecterAsync();
         Navigation.NavigateTo("admin/connexion");
     }
+
+    public void Dispose() => Navigation.LocationChanged -= FermerMenu;
 }

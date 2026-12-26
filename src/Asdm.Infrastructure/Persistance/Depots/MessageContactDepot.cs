@@ -23,6 +23,9 @@ internal sealed class MessageContactDepot(AsdmDbContext db) : IMessageContactRea
         return new Page<MessageContactDto>([.. page.Select(VersDto)], numero, taille, total);
     }
 
+    public Task<int> CompterNonLusAsync(CancellationToken annulation) =>
+        db.MessagesContact.CountAsync(m => m.LuLe == null, annulation);
+
     public Task<MessageContact?> TrouverAsync(Guid id, CancellationToken annulation) =>
         db.MessagesContact.FirstOrDefaultAsync(m => m.Id == id, annulation);
 
