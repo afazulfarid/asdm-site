@@ -154,6 +154,37 @@ public class ContactTests(ApiDeTest api) : IClassFixture<ApiDeTest>
     }
 
     [Fact]
+    public async Task Le_tableau_de_bord_et_le_badge_comptent_les_messages_non_lus()
+    {
+        string jeton = await api.JetonBureauAsync(_http);
+        int avant = (await LireJson(await EnvoyerAdmin(HttpMethod.Get, "/api/admin/messages/non-lus", jeton))).GetProperty("nombre").GetInt32();
+
+        string texte = TexteUnique();
+        await _http.PostAsJsonAsync("/api/contact", Message(texte));
+
+        JsonElement badge = await LireJson(await EnvoyerAdmin(HttpMethod.Get, "/api/admin/messages/non-lus", jeton));
+        Assert.Equal(avant + 1, badge.GetProperty("nombre").GetInt32());
+
+        JsonElement tableau = await LireJson(await EnvoyerAdmin(HttpMethod.Get, "/api/admin/tableau-de-bord", jeton));
+        Assert.Equal(avant + 1, tableau.GetProperty("messagesNonLus").GetInt32());
+        Assert.Contains(tableau.GetProperty("derniersMessages").EnumerateArray(), m => m.GetProperty("message").GetString() == texte);
+    }
+
+    [Fact]
+    public async Task Le_tableau_de_bord_est_reserve_au_bureau()
+    {
+        HttpResponseMessage reponse = await _http.GetAsync(new Uri("/api/admin/tableau-de-bord", UriKind.Relative));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, reponse.StatusCode);
+    }
+
+    private static async Task<JsonElement> LireJson(HttpResponseMessage reponse)
+    {
+        Assert.Equal(HttpStatusCode.OK, reponse.StatusCode);
+        return JsonDocument.Parse(await reponse.Content.ReadAsStringAsync()).RootElement.Clone();
+    }
+
+    [Fact]
     public async Task La_tache_planifiee_supprime_les_messages_de_plus_d_un_an_et_garde_les_autres()
     {
         DateTimeOffset maintenant = DateTimeOffset.UtcNow;

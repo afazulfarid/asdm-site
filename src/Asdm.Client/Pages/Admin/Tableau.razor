@@ -1,40 +1,139 @@
 @page "/admin"
 @layout AdminLayout
 @attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
+@inject ApiAdmin Api
 
 <PageTitle>Tableau de bord – Espace du bureau</PageTitle>
 
 <section class="band">
     <div class="wrap">
-        <h1>Bonjour !</h1>
-        <p class="lead">Que voulez-vous mettre à jour sur le site ?</p>
-
-        <div class="grid">
-            <a class="m tuile" href="admin/projets">
-                <h2 class="sous-titre">Projets</h2>
-                <p>Présenter un projet, ajouter des photos, le mettre en ligne ou le retirer.</p>
-            </a>
-            <a class="m tuile" href="admin/actualites">
-                <h2 class="sous-titre">Actualités</h2>
-                <p>Raconter un événement, annoncer une nouvelle.</p>
-            </a>
-            <a class="m tuile" href="admin/campagnes">
-                <h2 class="sous-titre">Campagnes HelloAsso</h2>
-                <p>Ajouter le lien d'une collecte, la mettre à la une ou la clôturer.</p>
-            </a>
-            <a class="m tuile" href="admin/messages">
-                <h2 class="sous-titre">Messages</h2>
-                <p>Lire les messages envoyés par le formulaire de contact et y répondre.</p>
-            </a>
-            <a class="m tuile" href="admin/mot-de-passe">
-                <h2 class="sous-titre">Mon mot de passe</h2>
-                <p>Choisir un nouveau mot de passe.</p>
-            </a>
+        <div class="barre-titre">
+            <div>
+                <h1>Tableau de bord</h1>
+                <p class="small" style="margin:0">@Aujourdhui</p>
+            </div>
+            <div class="btns" style="margin:0">
+                <a class="btn petit p" href="admin/projets/nouveau">+ Projet</a>
+                <a class="btn petit" href="admin/actualites/nouvelle">+ Actualité</a>
+                <a class="btn petit" href="admin/campagnes">+ Campagne</a>
+            </div>
         </div>
 
-        <p class="small" style="margin-top:28px">
-            Rien n'apparaît sur le site tant que vous n'avez pas cliqué sur « Mettre en ligne ».
-            Un contenu en ligne peut toujours être archivé (retiré du site), puis remis en ligne.
-        </p>
+        <Chargement Charger="Api.LireTableauDeBordAsync" Quoi="Les chiffres du tableau de bord" Context="t">
+            @* Chaque chiffre est un lien vers la rubrique concernée. *@
+            <ul class="kpis">
+                <li>
+                    <a class="kpi @(t.MessagesNonLus > 0 ? "alerte" : null)" href="admin/messages">
+                        <span class="kpi-chiffre">@t.MessagesNonLus</span>
+                        <span class="kpi-titre">@Pluriel(t.MessagesNonLus, "message non lu", "messages non lus")</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="kpi" href="admin/projets">
+                        <span class="kpi-chiffre">@t.ProjetsEnLigne</span>
+                        <span class="kpi-titre">@Pluriel(t.ProjetsEnLigne, "projet en ligne", "projets en ligne")</span>
+                        <span class="small">@Pluriel(t.ProjetsBrouillons, "brouillon", "brouillons", avecNombre: true)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="kpi" href="admin/actualites">
+                        <span class="kpi-chiffre">@t.ActualitesEnLigne</span>
+                        <span class="kpi-titre">@Pluriel(t.ActualitesEnLigne, "actualité en ligne", "actualités en ligne")</span>
+                        <span class="small">@Pluriel(t.ActualitesBrouillons, "brouillon", "brouillons", avecNombre: true)</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="kpi" href="admin/campagnes">
+                        <span class="kpi-chiffre">@t.CampagnesEnCours</span>
+                        <span class="kpi-titre">@Pluriel(t.CampagnesEnCours, "campagne en cours", "campagnes en cours")</span>
+                        <span class="small">@Format.Euros(t.MontantCollecteEnCours) collectés</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="two tableau-bord">
+                <section class="m" aria-labelledby="titre-a-traiter">
+                    <h2 id="titre-a-traiter" class="sous-titre">À traiter</h2>
+                    @if (t.ATraiter.Count == 0)
+                    {
+                        <p>Tout est à jour : rien n'attend votre attention.</p>
+                    }
+                    else
+                    {
+                        <ul class="a-traiter">
+                            @foreach (PointATraiterApi point in t.ATraiter.Take(MaxPoints))
+                            {
+                                <li><a href="@Lien(point)">@Texte(point)</a></li>
+                            }
+                        </ul>
+                        @if (t.ATraiter.Count > MaxPoints)
+                        {
+                            <p class="small" style="margin-top:10px">Et @(t.ATraiter.Count - MaxPoints) autre(s) point(s), visibles dans les rubriques.</p>
+                        }
+                    }
+                </section>
+
+                <section class="m" aria-labelledby="titre-messages">
+                    <h2 id="titre-messages" class="sous-titre">Derniers messages</h2>
+                    @if (t.DerniersMessages.Count == 0)
+                    {
+                        <p>Aucun message pour l'instant.</p>
+                    }
+                    else
+                    {
+                        <ul class="derniers-messages">
+                            @foreach (MessageContactApi message in t.DerniersMessages)
+                            {
+                                <li>
+                                    <p class="entete">
+                                        @if (!message.EstLu)
+                                        {
+                                            <span class="statut publie">Nouveau</span>
+                                        }
+                                        <b>@message.Nom</b>
+                                        <span class="small">@Libelles.Sujet(message.Sujet) · @Format.DateCourte(message.RecuLe)</span>
+                                    </p>
+                                    <p class="extrait">@Extrait(message.Message)</p>
+                                </li>
+                            }
+                        </ul>
+                        <p style="margin:12px 0 0"><a href="admin/messages">Voir tous les messages →</a></p>
+                    }
+                </section>
+            </div>
+        </Chargement>
     </div>
 </section>
+
+@code {
+    private const int MaxPoints = 8;
+
+    private static string Aujourdhui =>
+        DateTime.Now.ToString("dddd d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"));
+
+    /// <summary>« 1 message non lu », « 3 messages non lus », « aucun brouillon »…</summary>
+    private static string Pluriel(int nombre, string singulier, string pluriel, bool avecNombre = false) => (nombre, avecNombre) switch
+    {
+        (0, true) => $"aucun {singulier}",
+        (_, true) => $"{nombre} {(nombre > 1 ? pluriel : singulier)}",
+        _ => nombre > 1 ? pluriel : singulier,
+    };
+
+    private static string Texte(PointATraiterApi point) => point.Type switch
+    {
+        TypeATraiter.ProjetEnLigneSansPhoto => $"« {point.Titre} » est en ligne sans photo : ajoutez-en une.",
+        TypeATraiter.AucuneCampagneALaUne => "Aucune campagne n'est à la une de l'accueil.",
+        TypeATraiter.ProjetBrouillon => $"Le projet « {point.Titre} » est en brouillon : il n'est pas encore sur le site.",
+        TypeATraiter.ActualiteBrouillon => $"L'actualité « {point.Titre} » est en brouillon : elle n'est pas encore sur le site.",
+        _ => point.Titre ?? point.Type.ToString(),
+    };
+
+    private static string Lien(PointATraiterApi point) => point.Type switch
+    {
+        TypeATraiter.ProjetEnLigneSansPhoto or TypeATraiter.ProjetBrouillon => $"admin/projets/{point.Id}",
+        TypeATraiter.ActualiteBrouillon => $"admin/actualites/{point.Id}",
+        _ => "admin/campagnes",
+    };
+
+    private static string Extrait(string texte) => texte.Length <= 140 ? texte : string.Concat(texte.AsSpan(0, 140).TrimEnd(), "…");
+}

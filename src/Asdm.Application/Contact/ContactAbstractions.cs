@@ -33,6 +33,9 @@ public interface IMessageContactReader
 {
     /// <summary>Les messages, les plus récents d'abord.</summary>
     Task<Page<MessageContactDto>> ListerAsync(int numero, int taille, CancellationToken annulation);
+
+    /// <summary>Le nombre de messages pas encore lus par le bureau.</summary>
+    Task<int> CompterNonLusAsync(CancellationToken annulation);
 }
 
 /// <summary>Écriture des messages de contact.</summary>

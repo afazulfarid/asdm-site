@@ -2,6 +2,7 @@
 @layout AdminLayout
 @attribute [Authorize(Policy = EtatConnexion.PolitiqueBureau)]
 @inject ApiAdmin Api
+@inject CompteurMessages Compteur
 
 <PageTitle>Messages – Espace du bureau</PageTitle>
 
@@ -89,6 +90,7 @@
         if (reponse.Reussie)
         {
             version++;
+            await Compteur.RafraichirAsync(); // le badge du menu suit
         }
     }
 }

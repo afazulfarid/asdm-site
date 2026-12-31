@@ -2,6 +2,7 @@ using Asdm.Application.Actualites;
 using Asdm.Application.Campagnes;
 using Asdm.Application.Contact;
 using Asdm.Application.Projets;
+using Asdm.Application.TableauDeBord;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -51,6 +52,9 @@ public static class InjectionDependances
         services.AddScoped<MarquerMessageLu>();
         services.AddScoped<SupprimerMessage>();
         services.AddScoped<SupprimerMessagesExpires>();
+
+        services.AddScoped<ConsulterTableauDeBord>();
+        services.AddScoped<CompterMessagesNonLus>();
 
         return services;
     }
